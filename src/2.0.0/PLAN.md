@@ -86,50 +86,74 @@ gully-cricket/
 
 ## 3. Step-by-Step Implementation Roadmap
 
-### Step 1: Scaffolding & Build Pipeline
-- Initialize `package.json` with **Three.js** and **Vite**.
-- Configure `vite-plugin-singlefile` so that running `npm run build` outputs a single, self-contained `dist/index.html` file with all code and assets baked in.
-- Verify the dev server boots and can bundle cleanly.
+### Step 1: Scaffolding & Build Pipeline ✅ (COMPLETED)
+- [x] Initialize `package.json` with **Three.js**, **TypeScript**, and **Vite**.
+- [x] Configure `vite-plugin-singlefile` so that running `npm run build` outputs a single, self-contained `dist/index.html` file.
+- [x] Set up root workspace script delegation and `.gitignore` to protect raw photos.
+- [x] Verify local build pipeline (`npm run build` generates single file in <1s).
 
-### Step 2: Data & Configurations Extraction
-- Extract `PLAYERS` roster (Amrit, Darren, Maverick, Melroy, Neeraj, Nihal, Om, Prabhakar, Pradeep, Prasad, Ralph, Sahil, Shubham, Sweenal, Sweeten, Travis) into `src/2.0.0/app/data/players.ts`.
-- Extract pitch dimensions, wall coordinates, and boundary run values into `src/2.0.0/app/data/courtConfig.ts`.
+### Step 2: Data & Configurations Extraction ✅ (COMPLETED)
+- [x] Extract `PLAYERS` roster (Amrit, Darren, Maverick, Melroy, Neeraj, Nihal, Om, Prabhakar, Pradeep, Prasad, Ralph, Sahil, Shubham, Sweenal, Sweeten, Travis) with pixel portraits, stats, and taglines into `src/2.0.0/app/data/players.ts`.
+- [x] Extract pitch dimensions, wall coordinates, and boundary run values into `src/2.0.0/app/data/courtConfig.ts`.
+- [x] Extract match configuration types and initial state into `src/2.0.0/app/data/matchConfig.ts`.
 
-### Step 3: 3D Environment & Static Arena
-- Port Three.js scene setup and 4 camera modes (`Bat Cam`, `Bowl Cam`, `Side Cam`, `High Cam`).
-- Port Boca De Vaca historic spring pavilion, iron gates, guard booth, and jungle hillside.
-- Port parked Ford Endeavour SUV & Suzuki Baleno with custom headlight LED glows and alarm colliders.
-- Port palm trees and the Goan boulder spectator stand with animated audience figures.
+### Step 3: 3D Environment & Static Arena ✅ (COMPLETED)
+- [x] Port Three.js scene setup and 4 camera modes (`Bat Cam`, `Bowl Cam`, `Side Cam`, `High Cam`) in `CameraController.ts` & `World.ts`.
+- [x] Port Boca De Vaca historic spring pavilion, fountain, Nandi medallion, iron gates, guard booth, and jungle hillside in `BocaDeVaca.ts`.
+- [x] Port parked Ford Endeavour SUV & Suzuki Baleno with custom headlight LED glows and alarm colliders in `Vehicles.ts`.
+- [x] Port terracotta paver pitch, laterite boundary walls, colonial building, and swaying palm trees in `Environment.ts`.
+- [x] Port Goan boulder spectator stand with animated audience figures in `Audience.ts`.
+- [x] Wire up 12-joint `Human` stick figure rig for active batsman and bowler on the pitch.
+- [x] Interactive camera switching (`[C]`), vehicle toggle (`[V]`), and audience toggle (`[B]`).
 
-### Step 4: Human Rig & Animation System
-- Port the 12-joint articulated `Human` stickman class.
-- Port batting stances (righty/lefty), underarm bowling animation, directional swing poses, celebrations (dab, bhangra twirl, air guitar), and fielder dives.
+### Step 4: Human Rig & Animation System ✅ (COMPLETED)
+- [x] Port batting stances (righty/lefty) with forward defensive push in `AnimationSystem.ts`.
+- [x] Port underarm bowling delivery action and directional swing arcs (cover drive, on-drive, late cut, fine leg glance, straight drive).
+- [x] **EA Sports Cricket 07 Batting Animation Overhaul**:
+  - [x] Added rhythmic stance idle bat-tap animation (`applyIdleBatTap`) between deliveries.
+  - [x] Engineered 4-phase kinematic animation system: Backlift & Stride (0.00-0.22) -> Impact Acceleration (0.22-0.44) -> Flourish Follow-Through (0.44-0.74) -> Signature Pose Hold (0.74-0.86) -> Return (0.86-1.00).
+  - [x] High-elbow Cover Drive with front-foot lunge and over-the-shoulder follow-through finish.
+  - [x] Plumb vertical Straight Drive with high leading elbow and skyward vertical finish.
+  - [x] Wrist-roll On-Drive / Mid-Wicket Flick with torso rotation across the chest.
+  - [x] Rock-back Back-Foot Square Cut with horizontal slashing blade and arms extended through point.
+  - [x] Soft wrist Leg Glance deflecting fine off the hip.
+  - [x] Solid Rahul Dravid / Sachin Tendulkar Forward Defense with dead bat pressed against front pad.
+  - [x] Full left-hand and right-hand skeletal mirroring and dynamic pelvis stride/crouch offsets.
+  - [x] Integrated Cricket 07 timing meter evaluation (Perfect Sweet Spot vs Early vs Late).
+- [x] Port celebrations & emote reactions (Bhangra victory dance, bat-breaking frustration, fielder tantrums, catch badges).
+- [x] Port 3D pitch-drop aiming marker with spin-break arrows (`PitchMarker.ts`) and contracting batting timing ring.
+- [x] Port oscillating speed & timing needle slider (`BowlingMeter.ts`) with sweet-spot evaluation.
+- [x] Interactive controls wired in: `[Space]` swing bat, `[D]` forward defense / stance, `[1]` Bhangra dance, `[2]` bat slam.
 
-### Step 5: Physics, Bowling, Batting & Gully Rules
-- Port the interactive pitch-drop marker and speed/timing slider.
-- Port ball trajectory, spin-break math, and contact physics (safe tap vs power drive).
-- Port gully cricket rules:
-  - 1 bounce direct front wall = 4 runs
-  - 1 bounce far side wall = 2 runs
-  - 1 bounce near side wall = 1 run
-  - Direct hit wall without ground bounce = OUT
-  - Direct catch or one-drop catch = OUT
-  - Underarm only, knee-height no-balls, wides, and 3-second Dead-Ball reaction hotkey.
+### Step 5: Physics, Bowling, Batting & Gully Rules ✅ (COMPLETED)
+- [x] Port ball physics (gravity, underarm trajectory, pitch bounce, spin-break deflection) in `Ball.ts` & `Trajectory.ts`.
+- [x] Port bat-ball collision contact math (sweet-spot timing window, safe ground push vs. lofted boundary drives) in `BatContact.ts` & `BattingEngine.ts`.
+- [x] Port gully cricket rules engine (`RulesEngine.ts`):
+  - [x] 1 bounce direct front wall = 4 runs
+  - [x] 1 bounce far side wall = 2 runs
+  - [x] 1 bounce near side wall = 1 run
+  - [x] Direct hit wall without ground bounce = OUT (Direct Wall = Out)
+  - [x] Direct catch or one-drop catch by fielders = OUT
+  - [x] Underarm only, knee-height no-balls, wides, and 3-second Dead-Ball reaction privilege (`[D]` key).
+- [x] Port Innings state machine, match scoring, over tracker, and target chase evaluator (`GameState.ts`).
+- [x] Port neon yellow plastic gully stumps with knock-down rattle animation and crease lines (`Stumps.ts`).
+- [x] Port 6-player fielding presets (balanced, close wall trap, deep defense) with interception and catch math (`FieldersManager.ts`).
+- [x] Port broadcast toasts (`BroadcastToast.ts`) and dead-ball radial countdown timer alert.
 
-### Step 6: TV Broadcast HUD & Mortal Kombat Draft Screen
-- Port the floating glassmorphic scoreboard, ball-tracker dots, broadcast toast notifications, and player mini-portraits.
-- Port the 4x4 Mortal Kombat fighter selection grid with real player pixel portraits and 3D preview spotlight.
+### Step 6: TV Broadcast HUD & Mortal Kombat Draft Screen 🎯 (CURRENT STEP)
+- [ ] Port the floating glassmorphic scoreboard, ball-tracker dots, broadcast toast notifications, and player mini-portraits.
+- [ ] Port the 4x4 Mortal Kombat fighter selection grid with real player pixel portraits and 3D preview spotlight.
 
 ### Step 7: Sound & Audio Upgrade
-- Integrate Web Audio / Howler.js for:
+- [ ] Integrate Web Audio / Howler.js for:
   - Crack of the bat (safe wood tap vs power hit).
   - Concrete/paving stone bounce sounds.
   - Car alarm siren when boundary shots strike the Endeavour or Baleno.
   - Audience clapping on 4s and banter/arguing on wickets.
 
 ### Step 8: Build Verification & Single-File Test
-- Run `npm run build` to generate `dist/index.html`.
-- Test that the generated single HTML file opens locally in any browser without a web server and plays with 100% parity to version 1.0.0.
+- [ ] Run `npm run build` to generate `dist/index.html`.
+- [ ] Test that the generated single HTML file opens locally in any browser without a web server and plays with 100% parity to version 1.0.0.
 
 ---
 
