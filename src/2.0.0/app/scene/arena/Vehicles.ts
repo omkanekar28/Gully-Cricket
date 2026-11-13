@@ -179,11 +179,12 @@ function createSuzukiLogoTexture() {
 
 let vehiclesGroup: THREE.Group;
 let hazardLightMat: THREE.MeshStandardMaterial;
-let vehiclesVisible = false;
+let vehiclesVisible = true;
 
 function buildVehicles(): THREE.Group {
   vehiclesGroup = new THREE.Group();
   vehiclesGroup.position.set(0, 0, 0);
+  vehiclesGroup.visible = true;
 
   hazardLightMat = new THREE.MeshStandardMaterial({
     color: 0xd97706,
@@ -576,12 +577,13 @@ export class VehiclesManager {
   constructor() {
     this.group = buildVehicles();
     this.hazardLightMat = hazardLightMat;
-    // By default, vehicles are disabled on startup (matching roadmap)
-    this.setVisible(false);
+    // By default, vehicles are enabled on startup
+    this.setVisible(true);
   }
 
   setVisible(visible: boolean) {
     this.vehiclesVisible = visible;
+    vehiclesVisible = visible;
     this.group.visible = visible;
   }
 
