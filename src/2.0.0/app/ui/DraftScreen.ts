@@ -81,18 +81,18 @@ export class DraftScreen {
         user-select: none;
       }
       .draft-wrapper {
-        background: rgba(15, 23, 42, 0.96);
+        background: rgba(15, 23, 42, 0.98);
         border: 2px solid rgba(245, 158, 11, 0.5);
-        border-radius: 20px;
+        border-radius: 16px;
         box-shadow: 0 16px 48px rgba(0,0,0,0.8), 0 0 32px rgba(245,158,11,0.2);
-        max-width: 940px;
+        max-width: 920px;
         width: 100%;
-        max-height: 94vh;
+        max-height: 96vh;
         overflow-y: auto;
-        padding: 16px 20px;
+        padding: 10px 16px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
         box-sizing: border-box;
       }
       .draft-header {
@@ -100,14 +100,14 @@ export class DraftScreen {
         justify-content: space-between;
         align-items: center;
         border-bottom: 1px solid rgba(255,255,255,0.1);
-        padding-bottom: 8px;
+        padding-bottom: 6px;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
       }
       .draft-showcase {
         display: grid;
-        grid-template-columns: 1fr 280px 1fr;
-        gap: 12px;
+        grid-template-columns: 190px 1fr 190px;
+        gap: 10px;
         align-items: stretch;
       }
       @media (max-width: 768px) {
@@ -118,36 +118,50 @@ export class DraftScreen {
       .preview-card {
         background: rgba(30, 41, 59, 0.6);
         border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 12px;
-        padding: 10px 12px;
+        border-radius: 10px;
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
       }
       .preview-card.team-a { border-color: rgba(59, 130, 246, 0.4); }
       .preview-card.team-b { border-color: rgba(239, 68, 68, 0.4); }
       .spotlight-card {
-        background: radial-gradient(circle at 50% 30%, #1e293b, #0f172a);
+        background: radial-gradient(circle at 40% 30%, #1e293b, #0f172a);
         border: 2px solid #f59e0b;
-        border-radius: 14px;
-        padding: 10px;
+        border-radius: 12px;
+        padding: 8px 12px;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        box-shadow: 0 0 24px rgba(245, 158, 11, 0.3);
+        gap: 12px;
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
         position: relative;
+        min-height: 175px;
       }
       .spotlight-3d-wrap {
-        width: 160px;
-        height: 180px;
+        width: 150px;
+        height: 170px;
         position: relative;
         display: flex;
         justify-content: center;
         align-items: center;
+        flex-shrink: 0;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.6) 80%);
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
       }
       #draft-3d-canvas {
-        width: 160px;
-        height: 180px;
-        border-radius: 10px;
+        width: 150px;
+        height: 170px;
+        border-radius: 8px;
+        display: block;
+      }
+      .spotlight-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
       }
       .lock-stamp {
         position: absolute;
@@ -157,8 +171,8 @@ export class DraftScreen {
         background: #f59e0b;
         color: #0f172a;
         font-weight: 900;
-        font-size: 16px;
-        padding: 6px 14px;
+        font-size: 15px;
+        padding: 5px 12px;
         border-radius: 8px;
         box-shadow: 0 0 20px #f59e0b;
         pointer-events: none;
@@ -170,7 +184,7 @@ export class DraftScreen {
         width: 100%;
         font-size: 10px;
         font-weight: 800;
-        margin-top: 3px;
+        margin-top: 1px;
       }
       .stat-bar-outer {
         flex: 1;
@@ -192,13 +206,11 @@ export class DraftScreen {
       .mk-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        background: rgba(11, 15, 25, 0.8);
-        padding: 8px;
-        border-radius: 12px;
+        gap: 6px;
+        background: rgba(11, 15, 25, 0.85);
+        padding: 6px;
+        border-radius: 10px;
         border: 1px solid rgba(255,255,255,0.1);
-        max-height: 250px;
-        overflow-y: auto;
       }
       @media (max-width: 600px) {
         .mk-grid { grid-template-columns: repeat(2, 1fr); }
@@ -206,8 +218,8 @@ export class DraftScreen {
       .mk-cell {
         background: #1e293b;
         border: 2px solid #334155;
-        border-radius: 10px;
-        padding: 6px 4px;
+        border-radius: 8px;
+        padding: 5px 3px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -218,8 +230,8 @@ export class DraftScreen {
       .mk-cell:hover:not(.picked), .mk-cell.highlighted:not(.picked) {
         border-color: #f59e0b;
         background: rgba(245, 158, 11, 0.2);
-        transform: scale(1.04);
-        box-shadow: 0 0 14px rgba(245, 158, 11, 0.5);
+        transform: scale(1.03);
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
         z-index: 2;
       }
       .mk-cell.picked {
@@ -260,13 +272,13 @@ export class DraftScreen {
         border-radius: 3px;
       }
       .mk-avatar-wrap {
-        width: 44px;
-        height: 44px;
+        width: 38px;
+        height: 38px;
         border-radius: 6px;
         overflow: hidden;
         border: 1px solid #475569;
         background: #111827;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
       }
       .mk-avatar-img {
         width: 100%;
@@ -367,12 +379,12 @@ export class DraftScreen {
           <!-- Center: 3D Spotlight -->
           <div class="spotlight-card" id="draft-spotlight-card">
             <div class="spotlight-3d-wrap">
-              <canvas id="draft-3d-canvas" width="160" height="180"></canvas>
+              <canvas id="draft-3d-canvas" width="150" height="170"></canvas>
               <div id="spotlight-lock-stamp" class="lock-stamp" style="display: none;">LOCKED! 🔒</div>
             </div>
-            <div style="width: 100%; margin-top: 4px;">
+            <div class="spotlight-info">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <img id="spotlight-avatar-img" style="width: 44px; height: 44px; border-radius: 6px; border: 2px solid #f59e0b; image-rendering: pixelated; object-fit: cover; flex-shrink: 0;" />
+                <img id="spotlight-avatar-img" style="width: 38px; height: 38px; border-radius: 6px; border: 2px solid #f59e0b; image-rendering: pixelated; object-fit: cover; flex-shrink: 0;" />
                 <div style="flex: 1; min-width: 0;">
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                     <div id="spotlight-name" style="font-size: 15px; font-weight: 900; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
@@ -381,7 +393,7 @@ export class DraftScreen {
                   <div id="spotlight-role" style="font-size: 10px; font-weight: 800; color: #fbbf24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
                 </div>
               </div>
-              <div id="spotlight-tagline" style="font-size: 10px; color: #cbd5e1; font-style: italic; margin: 4px 0; line-height: 1.25; min-height: 24px;"></div>
+              <div id="spotlight-tagline" style="font-size: 10px; color: #cbd5e1; font-style: italic; margin: 2px 0 3px 0; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
 
               <div class="stat-line">
                 <span style="width: 42px; color: #f59e0b;">🏏 BAT</span>
@@ -404,7 +416,7 @@ export class DraftScreen {
                 <span id="spotlight-conf-val" style="width: 28px; text-align: right;">-</span>
               </div>
 
-              <button id="btn-lock-fighter" class="primary-action-btn" style="width: 100%; margin-top: 8px; padding: 8px; font-size: 12px;">
+              <button id="btn-lock-fighter" class="primary-action-btn" style="width: 100%; margin-top: 4px; padding: 6px 10px; font-size: 11px;">
                 🔒 LOCK IN [SPACE / CLICK]
               </button>
             </div>
@@ -531,11 +543,11 @@ export class DraftScreen {
     if (!canvas || this.renderer) return;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    this.renderer.setSize(160, 180, false);
+    this.renderer.setSize(150, 170, false);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(40, 160 / 180, 0.1, 50);
+    this.camera = new THREE.PerspectiveCamera(40, 150 / 170, 0.1, 50);
     this.camera.position.set(0, 0.90, 2.7);
     this.camera.lookAt(0, 0.78, 0);
 
@@ -581,13 +593,13 @@ export class DraftScreen {
         <div class="mk-avatar-wrap">
           <img src="${p.avatarPixel}" class="mk-avatar-img" alt="${p.name}">
         </div>
-        <div style="font-size: 11px; font-weight: 800; text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f8fafc;">
+        <div style="font-size: 10px; font-weight: 800; text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f8fafc; line-height: 1.15;">
           ${p.name}
         </div>
-        <div style="font-size: 9px; color: #fbbf24; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">
+        <div style="font-size: 8.5px; color: #fbbf24; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.1;">
           ${p.role}
         </div>
-        <div style="font-size: 9px; color: #94a3b8; font-weight: 700; margin-top: 2px;">
+        <div style="font-size: 8px; color: #94a3b8; font-weight: 700; margin-top: 1px; line-height: 1.1;">
           🏏${p.bat} ⚾${p.bowl} 🧤${p.field} ⚡${p.confidence || 6}
         </div>
       `;
