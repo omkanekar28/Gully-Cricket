@@ -44,9 +44,14 @@ export class GameState {
   };
 
   isMatchFinished = false;
+  trialBallEnabled = true;
 
   constructor() {
     this.initDefaultMatch();
+  }
+
+  get isTrialBallActive(): boolean {
+    return this.trialBallEnabled && this.battingTeam.scores.ballsDone === 0;
   }
 
   initDefaultMatch() {
@@ -84,10 +89,12 @@ export class GameState {
     squadB: Player[],
     overs = 2,
     userBattingFirst = true,
+    trialBallEnabled = true,
     teamAName?: string,
     teamBName?: string
   ) {
     this.overs = overs;
+    this.trialBallEnabled = trialBallEnabled;
     const nameA = teamAName || `${squadA[0].name}'s XI`;
     const nameB = teamBName || `${squadB[0].name}'s XI`;
 

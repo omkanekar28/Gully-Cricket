@@ -8,6 +8,7 @@ export interface DraftScreenCallbacks {
     teamB: Player[];
     overs: number;
     userToss: 'bat' | 'bowl';
+    trialBallEnabled?: boolean;
   }) => void;
   onToast?: (title: string, desc: string, duration?: number) => void;
   onClose?: () => void;
@@ -24,6 +25,7 @@ export class DraftScreen {
   teamSize = 3;
   overs = 2;
   userToss: 'bat' | 'bowl' = 'bat';
+  trialBallEnabled = true;
 
   highlightedIndex = 0;
   isLockingIn = false;
@@ -504,6 +506,21 @@ export class DraftScreen {
     });
   }
 
+  openWithSettings(settings: {
+    overs: number;
+    teamSize: number;
+    userToss: 'bat' | 'bowl';
+    trialBallEnabled?: boolean;
+  }) {
+    this.overs = settings.overs;
+    this.teamSize = settings.teamSize;
+    this.userToss = settings.userToss;
+    if (settings.trialBallEnabled !== undefined) {
+      this.trialBallEnabled = settings.trialBallEnabled;
+    }
+    this.open();
+  }
+
   open() {
     this.isActive = true;
     this.container.style.display = 'flex';
@@ -512,6 +529,17 @@ export class DraftScreen {
     this.draftedIds.clear();
     this.draftTurn = 'teamA';
     this.isLockingIn = false;
+
+    // Sync settings buttons
+    this.container.querySelectorAll('[data-overs]').forEach((b) => {
+      b.classList.toggle('active', parseInt((b as HTMLElement).dataset.overs || '2', 10) === this.overs);
+    });
+    this.container.querySelectorAll('[data-size]').forEach((b) => {
+      b.classList.toggle('active', parseInt((b as HTMLElement).dataset.size || '3', 10) === this.teamSize);
+    });
+    this.container.querySelectorAll('[data-toss]').forEach((b) => {
+      b.classList.toggle('active', (b as HTMLElement).dataset.toss === this.userToss);
+    });
 
     this.init3D();
     this.populateGrid();
@@ -902,6 +930,7 @@ export class DraftScreen {
       teamB: this.teamB,
       overs: this.overs,
       userToss: this.userToss,
+      trialBallEnabled: this.trialBallEnabled,
     });
   }
 

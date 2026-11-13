@@ -22,6 +22,7 @@ import { BroadcastToastManager, DeadBallAlertUI } from './ui/BroadcastToast';
 import { TvScoreboardHUD } from './ui/TvScoreboardHUD';
 import { BottomControlsHUD } from './ui/BottomControlsHUD';
 import { DraftScreen } from './ui/DraftScreen';
+import { SetupScreen } from './ui/SetupScreen';
 import { COURT, getPlayerByName, PLAYERS } from './data';
 import { ShotDirection } from './gameplay/BatContact';
 
@@ -73,6 +74,17 @@ const gameState = new GameState();
 const toast = new BroadcastToastManager();
 const deadBallUI = new DeadBallAlertUI();
 
+const setupScreen = new SetupScreen({
+  onProceedToDraft: (settings) => {
+    draftScreen.openWithSettings({
+      overs: settings.overs,
+      teamSize: settings.teamSize,
+      userToss: settings.toss,
+      trialBallEnabled: settings.trialBallEnabled,
+    });
+  },
+});
+
 const draftScreen = new DraftScreen({
   onToast: (title, desc, duration) => toast.show(title, desc, duration),
   onStartMatch: (settings) => {
@@ -80,7 +92,8 @@ const draftScreen = new DraftScreen({
       settings.teamA,
       settings.teamB,
       settings.overs,
-      settings.userToss === 'bat'
+      settings.userToss === 'bat',
+      settings.trialBallEnabled ?? true
     );
     syncMatchLineup();
     prepareNextDelivery();
@@ -89,6 +102,9 @@ const draftScreen = new DraftScreen({
       `${settings.teamA[0].name}'s XI vs ${settings.teamB[0].name}'s XI • ${settings.overs} Overs Match!`,
       3000
     );
+  },
+  onClose: () => {
+    setupScreen.open();
   },
 });
 
@@ -106,7 +122,7 @@ const hud = new TvScoreboardHUD({
     updateHudUI();
   },
   onOpenDraft: () => {
-    draftScreen.open();
+    setupScreen.open();
   },
 });
 
@@ -230,6 +246,8 @@ syncMatchLineup();
 
 // Prepare delivery cycle
 function prepareNextDelivery() {
+  if (setupScreen.isActive || draftScreen.isActive) return;
+
   isBallInFlight = false;
   isOutcomeProcessing = false;
   ball.reset();
@@ -301,6 +319,15 @@ function processOutcome(outcome: RuleOutcome) {
   if (outcome.carAlarm) {
     world.vehicles.triggerAlarm(outcome.carAlarm);
     world.audience.triggerEmote('car_hit');
+  }
+
+  // Gully Rule: Trial Ball on first ball of innings
+  if (gameState.isTrialBallActive) {
+    gameState.trialBallEnabled = false;
+    toast.show('🏏 TRIAL BALL COMPLETE!', 'Warm-up ball done! Official match starts on next ball!', 2800);
+    updateHudUI();
+    setTimeout(prepareNextDelivery, delay);
+    return;
   }
 
   if (outcome.type === 'WIDE' || outcome.type === 'NO_BALL') {
@@ -417,14 +444,14 @@ function finishMatch() {
 
 // 13. Comprehensive Keyboard Controls
 window.addEventListener('keydown', (e) => {
-  if (draftScreen.isActive) return;
+  if (setupScreen.isActive || draftScreen.isActive) return;
 
   battingEngine.keysHeld[e.code] = true;
   battingEngine.keysHeld[e.key.toLowerCase()] = true;
 
-  // 1. Roster Draft Hotkey [R]
+  // 1. Setup / Roster Draft Hotkey [R]
   if (e.key === 'r' || e.key === 'R') {
-    draftScreen.open();
+    setupScreen.open();
     return;
   }
 
@@ -761,6 +788,6 @@ function animate() {
   world.update(dt);
 }
 
-// Start first delivery
-prepareNextDelivery();
+// Start game with Match Setup Screen (Overs, Team Size, Toss, House Rules)
+setupScreen.open();
 animate();
