@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Player } from '../data/players';
+import { applyPlayerAccessories } from './PlayerAccessories';
 
 export const JOINTS = [
   'pelvis', 'spine', 'neck', 'head',
@@ -208,6 +209,10 @@ export class Human {
       const base = this.scale || 0.95;
       const hs = p.heightScale !== undefined ? p.heightScale : 1.0;
       this.root.scale.set(base * hs, base * hs, base * hs);
+    }
+
+    if (p) {
+      applyPlayerAccessories(this, p);
     }
   }
 
