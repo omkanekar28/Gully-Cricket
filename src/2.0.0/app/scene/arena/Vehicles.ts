@@ -487,18 +487,19 @@ function buildVehicles(): THREE.Group {
   }
 
   // =========================================================================
-  // 1. FORD ENDEAVOUR 3.2 4x4 - SUNSET METALLIC RED (Rugged Full-Size SUV)
-  // Dimensions: 5.0m L x 2.15m W x 1.95m H (High Stance, Ground Clearance 0.44m)
-  // Positioned at x = -2.5, z = -16.8, facing mostly forward into the arena
+  // 1. FORD ENDEAVOUR 3.2 4x4 — DEEP METALLIC CRIMSON RED
+  //    Boxy, tall 7-seater premium SUV, 3 rows of seating
+  //    Overall: ~5.0m L x 2.15m W x 2.1m H, ground clearance ~0.22m
+  //    Positioned at x = -2.5, z = -16.8
   // =========================================================================
   const fordGroup = new THREE.Group();
   fordGroup.position.set(-2.5, 0, -16.8);
   fordGroup.rotation.y = -0.24;
 
   const fordPaint = new THREE.MeshStandardMaterial({
-    color: 0x85131a, // Rich Sunset Metallic Crimson Red
-    roughness: 0.22,
-    metalness: 0.65,
+    color: 0x7d1414, // Deep metallic crimson red
+    roughness: 0.20,
+    metalness: 0.68,
   });
 
   const fordDrlMat = new THREE.MeshStandardMaterial({
@@ -515,337 +516,402 @@ function buildVehicles(): THREE.Group {
     roughness: 0.05,
   });
 
-  // A. Heavy-Duty Underbody Frame & Skid Guard
-  const fChassis = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.35, 4.8), blackTrim);
-  fChassis.position.set(0, 0.36, 0);
+  // ---- A. UNDERBODY FRAME & SKID GUARD ----
+  // Ground clearance ~0.22m: chassis bottom at y=0, top at y=0.22
+  const fChassis = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.22, 4.90), blackTrim);
+  fChassis.position.set(0, 0.11, 0);
   fordGroup.add(fChassis);
 
-  // B. Muscular Main SUV Lower Body (with sculpted door panels & wheel wells)
-  const fLowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.72, 4.90), fordPaint);
-  fLowerBody.position.set(0, 0.76, 0);
+  // ---- B. MAIN LOWER BODY (tall, wide, boxy) ----
+  // Lower body block from y=0.22 to y=1.10 — height 0.88m
+  const fLowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.88, 4.90), fordPaint);
+  fLowerBody.position.set(0, 0.66, 0);
   fLowerBody.castShadow = true;
   fordGroup.add(fLowerBody);
 
-  // C. Flared Muscular Wheel Arches (Endeavour signature bold shoulders)
+  // ---- C. WHEEL ARCH FLARES (bold muscular shoulders) ----
   for (const ax of [-1.08, 1.08]) {
-    for (const az of [-1.55, 1.45]) {
-      const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.08, 16, 1, false, 0, Math.PI), fordPaint);
+    for (const az of [-1.60, 1.50]) {
+      const arch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.52, 0.52, 0.10, 18, 1, false, 0, Math.PI),
+        fordPaint
+      );
       arch.rotation.z = Math.PI / 2;
       arch.rotation.y = ax > 0 ? Math.PI : 0;
-      arch.position.set(ax, 0.44, az);
+      arch.position.set(ax, 0.52, az);
       fordGroup.add(arch);
     }
   }
 
-  // D. Sculpted SUV Bonnet / Hood with Twin Power Bulges
-  const fHood = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 1.70), fordPaint);
-  fHood.position.set(0, 1.14, 1.55);
-  fHood.rotation.x = -0.06;
+  // ---- D. WIDE, FLAT HOOD with mild crease lines ----
+  // Hood sits at y=1.12 (top of lower body), extends forward
+  const fHood = new THREE.Mesh(new THREE.BoxGeometry(2.10, 0.12, 1.75), fordPaint);
+  fHood.position.set(0, 1.14, 1.60);
+  fHood.rotation.x = -0.04; // very mild slope
   fHood.castShadow = true;
   fordGroup.add(fHood);
 
-  // Twin Longitudinal Power Bulges on Hood
-  for (const bx of [-0.52, 0.52]) {
-    const bulge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 1.55), fordPaint);
-    bulge.position.set(bx, 1.25, 1.55);
-    bulge.rotation.x = -0.06;
-    fordGroup.add(bulge);
+  // Longitudinal hood crease lines (subtle)
+  for (const bx of [-0.55, 0.55]) {
+    const crease = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 1.60), fordPaint);
+    crease.position.set(bx, 1.21, 1.60);
+    crease.rotation.x = -0.04;
+    fordGroup.add(crease);
   }
 
-  // E. SUV Greenhouse / Cabin (3-Pane Privacy Glass Profile)
-  const fCabin = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.82, 3.20), fordPaint);
-  fCabin.position.set(0, 1.56, -0.28);
+  // ---- E. TALL UPRIGHT CABIN — 3-ROW SEATING (very boxy, square profile) ----
+  // Cabin: 2.00m W x 1.10m H x 3.30m L — representing 3 full rows
+  const fCabin = new THREE.Mesh(new THREE.BoxGeometry(2.00, 1.10, 3.30), fordPaint);
+  fCabin.position.set(0, 1.65, -0.30);
   fCabin.castShadow = true;
   fordGroup.add(fCabin);
 
-  // Front Windshield (Raked Back)
-  const fWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 0.84), glassMat);
-  fWindshield.rotation.x = -0.56;
-  fWindshield.position.set(0, 1.58, 1.34);
+  // Cabin roof is flat/near-flat (upright boxy SUV style)
+  const fRoof = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.08, 3.30), fordPaint);
+  fRoof.position.set(0, 2.21, -0.30);
+  fordGroup.add(fRoof);
+
+  // ---- FRONT WINDSHIELD (upright, tall) ----
+  const fWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.90, 1.00), glassMat);
+  fWindshield.rotation.x = -0.28; // only slightly raked
+  fWindshield.position.set(0, 1.72, 1.52);
   fordGroup.add(fWindshield);
 
-  // Dark Privacy Side Windows
-  for (const sx of [-0.94, 0.94]) {
-    const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.05, 0.64), glassMat);
-    sideGlass.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
-    sideGlass.position.set(sx, 1.55, -0.28);
-    fordGroup.add(sideGlass);
+  // ---- REAR WINDSHIELD ----
+  const fRearGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.80, 0.90), glassMat);
+  fRearGlass.rotation.x = 0.20;
+  fRearGlass.rotation.y = Math.PI;
+  fRearGlass.position.set(0, 1.68, -1.96);
+  fordGroup.add(fRearGlass);
 
-    // Chrome Window Beltline Trim
-    const chromeBelt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 3.12), chromeMat);
-    chromeBelt.position.set(sx + (sx > 0 ? 0.01 : -0.01), 1.22, -0.28);
+  // ---- 3 ROWS OF SIDE WINDOWS (each side) ----
+  // Row window positions along z-axis: front, mid, rear
+  const windowRowZ = [0.80, -0.18, -1.08]; // front, middle (3rd), rear
+  const windowRowW = [0.90, 0.80, 0.80]; // widths
+  for (const sx of [-1.01, 1.01]) {
+    for (let r = 0; r < 3; r++) {
+      const win = new THREE.Mesh(
+        new THREE.PlaneGeometry(windowRowW[r], 0.72),
+        glassMat
+      );
+      win.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      win.position.set(sx, 1.72, windowRowZ[r]);
+      fordGroup.add(win);
+    }
+
+    // Chrome window beltline spanning all 3 rows
+    const chromeBelt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.028, 3.20), chromeMat);
+    chromeBelt.position.set(sx + (sx > 0 ? 0.01 : -0.01), 1.24, -0.28);
     fordGroup.add(chromeBelt);
 
-    // Chrome Door Handles (Front & Rear)
-    for (const hz of [0.45, -0.55]) {
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.16), chromeMat);
-      handle.position.set(sx + (sx > 0 ? 0.03 : -0.03), 0.98, hz);
+    // Chrome door handles — 3 doors (front, mid, rear)
+    for (const hz of [0.78, -0.18, -1.08]) {
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.18), chromeMat);
+      handle.position.set(sx + (sx > 0 ? 0.03 : -0.03), 1.08, hz);
       fordGroup.add(handle);
     }
   }
 
-  // Rear Windshield & High-Mounted Tailgate
-  const fRearGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 0.74), glassMat);
-  fRearGlass.rotation.x = 0.28;
-  fRearGlass.rotation.y = Math.PI;
-  fRearGlass.position.set(0, 1.56, -1.90);
-  fordGroup.add(fRearGlass);
-
-  // F. Signature 3-Slat Hexagonal Chrome Front Grille
-  const fGrilleFrame = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.58, 0.14), chromeMat);
-  fGrilleFrame.position.set(0, 0.92, 2.45);
+  // ---- F. SIGNATURE 3-BAR CHROME HORIZONTAL GRILLE (DEFINING ENDEAVOUR FEATURE) ----
+  // Chrome outer grille frame — wide, tall, prominent
+  const fGrilleFrame = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.68, 0.16), chromeMat);
+  fGrilleFrame.position.set(0, 0.96, 2.46);
   fordGroup.add(fGrilleFrame);
 
-  const fGrilleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.50, 0.06), new THREE.MeshBasicMaterial({ map: honeycombTex }));
-  fGrilleMesh.position.set(0, 0.92, 2.50);
-  fordGroup.add(fGrilleMesh);
+  // Dark grille backing mesh
+  const fGrilleBack = new THREE.Mesh(
+    new THREE.BoxGeometry(1.90, 0.60, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x050a12, roughness: 0.9 })
+  );
+  fGrilleBack.position.set(0, 0.96, 2.49);
+  fordGroup.add(fGrilleBack);
 
-  // 3 Bold Horizontal Chrome Slats across Grille
-  for (const sy of [0.77, 0.92, 1.07]) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.05, 0.08), chromeMat);
-    slat.position.set(0, sy, 2.53);
-    fordGroup.add(slat);
+  // 3 THICK HORIZONTAL CHROME BARS — the hallmark Endeavour 3-bar grille
+  // Each bar spans nearly the full width (1.86m), is 0.10m tall, and protrudes 0.07m
+  const grilleSlatY = [0.80, 0.96, 1.12]; // bottom, mid, top bars
+  for (const sy of grilleSlatY) {
+    const slatBar = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.10, 0.09), chromeMat);
+    slatBar.position.set(0, sy, 2.54);
+    fordGroup.add(slatBar);
   }
 
-  // G. MASSIVE ACCURATE FORD BLUE OVAL LOGO (Centered on Grille, 0.82m x 0.41m)
-  const fordLogoBadge = makeBadgeMesh(0.82, 0.41, 0.06, fordLogoTex);
-  fordLogoBadge.position.set(0, 0.92, 2.58);
+  // ---- G. FORD BLUE OVAL LOGO — BIG, 0.9m x 0.45m, centered on grille ----
+  const fordLogoBadge = makeBadgeMesh(0.90, 0.45, 0.07, fordLogoTex);
+  fordLogoBadge.position.set(0, 0.96, 2.60);
   fordGroup.add(fordLogoBadge);
 
-  // H. Front Bumper with Massive Satin-Silver Skid Plate
-  const fFrontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.46, 0.35), fordPaint);
-  fFrontBumper.position.set(0, 0.44, 2.40);
+  // ---- H. FRONT BUMPER with satin-silver skid plate ----
+  const fFrontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.52, 0.38), fordPaint);
+  fFrontBumper.position.set(0, 0.46, 2.42);
   fordGroup.add(fFrontBumper);
 
-  // Satin-Silver Faux Skid Plate Chin with 3 Vertical Reinforcing Strakes
-  const fSkidPlate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.32, 0.22), satinSilverMat);
-  fSkidPlate.position.set(0, 0.36, 2.52);
+  // Satin-silver skid plate chin
+  const fSkidPlate = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.34, 0.24), satinSilverMat);
+  fSkidPlate.position.set(0, 0.36, 2.54);
   fordGroup.add(fSkidPlate);
 
-  for (const sx of [-0.36, 0, 0.36]) {
-    const strake = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.06), satinSilverMat);
-    strake.position.set(sx, 0.36, 2.63);
+  for (const sx of [-0.42, 0, 0.42]) {
+    const strake = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.07), satinSilverMat);
+    strake.position.set(sx, 0.36, 2.65);
     fordGroup.add(strake);
   }
 
-  // Official "ENDEAVOUR" Bumper License Plate
-  const fPlateBadge = makeBadgeMesh(0.68, 0.17, 0.04, endeavourPlateTex);
-  fPlateBadge.position.set(0, 0.54, 2.59);
+  // "ENDEAVOUR" bumper plate badge
+  const fPlateBadge = makeBadgeMesh(0.72, 0.18, 0.04, endeavourPlateTex);
+  fPlateBadge.position.set(0, 0.60, 2.60);
   fordGroup.add(fPlateBadge);
 
-  // I. Headlight Assemblies: Inverted C-Shaped DRLs + Dual Bi-LED Projector Lenses
-  for (const hx of [-0.92, 0.92]) {
-    // Dark smoked chrome housing
-    const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.18), blackTrim);
-    hlHousing.position.set(hx, 0.95, 2.44);
-    hlHousing.rotation.y = hx > 0 ? -0.14 : 0.14;
+  // ---- I. HEADLIGHTS — Boomerang/C-shaped LED DRLs wrapping front corners ----
+  for (const hx of [-0.94, 0.94]) {
+    const side = hx > 0 ? 1 : -1;
+
+    // Dark smoked chrome housing — wide and tall
+    const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.20), blackTrim);
+    hlHousing.position.set(hx, 1.02, 2.44);
+    hlHousing.rotation.y = side * -0.16;
     fordGroup.add(hlHousing);
 
-    // Inverted C-shaped glowing white LED DRL guide tube
-    const drlTop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.04), fordDrlMat);
-    drlTop.position.set(hx + (hx > 0 ? 0.04 : -0.04), 1.07, 2.52);
-    drlTop.rotation.y = hx > 0 ? -0.14 : 0.14;
+    // C-shaped / boomerang LED DRL — 3 segments forming the C
+    // Top horizontal arm
+    const drlTop = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.045, 0.045), fordDrlMat);
+    drlTop.position.set(hx + side * 0.03, 1.17, 2.52);
+    drlTop.rotation.y = side * -0.16;
     fordGroup.add(drlTop);
 
-    const drlVert = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.04), fordDrlMat);
-    drlVert.position.set(hx + (hx > 0 ? 0.21 : -0.21), 0.95, 2.52);
-    drlVert.rotation.y = hx > 0 ? -0.14 : 0.14;
+    // Vertical connecting bar (outer edge)
+    const drlVert = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.045), fordDrlMat);
+    drlVert.position.set(hx + side * 0.24, 1.02, 2.52);
+    drlVert.rotation.y = side * -0.16;
     fordGroup.add(drlVert);
 
-    const drlBot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.04), fordDrlMat);
-    drlBot.position.set(hx + (hx > 0 ? 0.04 : -0.04), 0.83, 2.52);
-    drlBot.rotation.y = hx > 0 ? -0.14 : 0.14;
+    // Bottom horizontal arm
+    const drlBot = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.045, 0.045), fordDrlMat);
+    drlBot.position.set(hx + side * 0.03, 0.87, 2.52);
+    drlBot.rotation.y = side * -0.16;
     fordGroup.add(drlBot);
 
-    // Dual Bi-LED Projector Lenses
-    const projLow = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 16), biLedLensMat);
+    // Corner wrap (wrapping around the front corner)
+    const drlCorner = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.14), fordDrlMat);
+    drlCorner.position.set(hx + side * 0.26, 1.02, 2.46);
+    drlCorner.rotation.y = side * -0.16;
+    fordGroup.add(drlCorner);
+
+    // Dual Bi-LED Projector Lenses (inside the C-shape)
+    const projLow = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.055, 16), biLedLensMat);
     projLow.rotation.x = Math.PI / 2;
-    projLow.position.set(hx + (hx > 0 ? -0.06 : 0.06), 0.95, 2.50);
+    projLow.position.set(hx - side * 0.05, 0.98, 2.51);
     fordGroup.add(projLow);
 
-    const projHigh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16), biLedLensMat);
+    const projHigh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.055, 16), biLedLensMat);
     projHigh.rotation.x = Math.PI / 2;
-    projHigh.position.set(hx + (hx > 0 ? 0.08 : -0.08), 0.95, 2.50);
+    projHigh.position.set(hx + side * 0.09, 1.08, 2.51);
     fordGroup.add(projHigh);
 
-    // Amber Hazard Blinker Eyebrow
-    const fHaz = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.03, 0.05), hazardLightMat);
-    fHaz.position.set(hx, 1.09, 2.51);
-    fHaz.rotation.y = hx > 0 ? -0.14 : 0.14;
+    // Amber hazard blinker eyebrow (above DRL top arm)
+    const fHaz = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.035, 0.055), hazardLightMat);
+    fHaz.position.set(hx, 1.21, 2.51);
+    fHaz.rotation.y = side * -0.16;
     fordGroup.add(fHaz);
 
-    // Fog Lamp Bezels in Bumper
-    const fogBezel = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 0.08), satinSilverMat);
-    fogBezel.position.set(hx * 0.82, 0.40, 2.55);
+    // Fog lamp bezels in bumper
+    const fogBezel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.09), satinSilverMat);
+    fogBezel.position.set(hx * 0.80, 0.42, 2.56);
     fordGroup.add(fogBezel);
 
-    const fogLens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 12), biLedLensMat);
+    const fogLens = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.045, 12), biLedLensMat);
     fogLens.rotation.x = Math.PI / 2;
-    fogLens.position.set(hx * 0.82, 0.40, 2.58);
+    fogLens.position.set(hx * 0.80, 0.42, 2.60);
     fordGroup.add(fogLens);
   }
 
-  // J. Front Fender Chrome Air Vent Badge ("ENDEAVOUR 3.2 4x4")
+  // ---- J. FENDER AIR VENT BADGES ----
   for (const vx of [-1.08, 1.08]) {
     const ventBadge = makeBadgeMesh(0.04, 0.14, 0.28, endeavourFenderTex);
     ventBadge.rotation.y = vx > 0 ? Math.PI / 2 : -Math.PI / 2;
-    ventBadge.position.set(vx + (vx > 0 ? 0.01 : -0.01), 1.02, 1.05);
+    ventBadge.position.set(vx + (vx > 0 ? 0.01 : -0.01), 1.08, 1.10);
     fordGroup.add(ventBadge);
   }
 
-  // K. Chrome Dual-Tone ORVM Side Mirrors with Amber LED Indicators
-  for (const mx of [-1.15, 1.15]) {
-    const mirrorStem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.08), blackTrim);
-    mirrorStem.position.set(mx * 0.90, 1.34, 1.05);
+  // ---- K. CHROME ORVM SIDE MIRRORS (chrome caps, large) ----
+  for (const mx of [-1.18, 1.18]) {
+    const mirrorStem = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.045, 0.09), blackTrim);
+    mirrorStem.position.set(mx * 0.90, 1.44, 1.10);
     fordGroup.add(mirrorStem);
 
-    const mirrorCap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.16), chromeMat);
-    mirrorCap.position.set(mx, 1.35, 1.05);
+    // Chrome mirror cap
+    const mirrorCap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.18), chromeMat);
+    mirrorCap.position.set(mx, 1.45, 1.10);
     fordGroup.add(mirrorCap);
 
-    const mirrorBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.04), hazardLightMat);
-    mirrorBlinker.position.set(mx, 1.34, 1.12);
+    const mirrorBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.028, 0.045), hazardLightMat);
+    mirrorBlinker.position.set(mx, 1.44, 1.18);
     fordGroup.add(mirrorBlinker);
   }
 
-  // L. Heavy-Duty Side Running Boards / Footsteps with Rubber Treads
-  for (const sx of [-1.16, 1.16]) {
-    const stepBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 2.75), blackTrim);
-    stepBar.position.set(sx, 0.28, 0);
+  // ---- L. HEAVY-DUTY RUNNING BOARDS / SIDE STEPS ----
+  for (const sx of [-1.18, 1.18]) {
+    const stepBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 2.90), blackTrim);
+    stepBar.position.set(sx, 0.30, 0);
     fordGroup.add(stepBar);
 
-    const stepAlu = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 2.55), satinSilverMat);
-    stepAlu.position.set(sx, 0.32, 0);
+    const stepAlu = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.028, 2.68), satinSilverMat);
+    stepAlu.position.set(sx, 0.345, 0);
     fordGroup.add(stepAlu);
 
-    // Ribbed black tread grips
-    for (let tz = -1.1; tz <= 1.1; tz += 0.24) {
-      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.01, 0.08), blackTrim);
-      grip.position.set(sx, 0.335, tz);
+    // Ribbed tread grips
+    for (let tz = -1.20; tz <= 1.20; tz += 0.26) {
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.012, 0.09), blackTrim);
+      grip.position.set(sx, 0.360, tz);
       fordGroup.add(grip);
     }
   }
 
-  // M. Satin-Silver Tubular Roof Rails & Shark-Fin Antenna
-  for (const rx of [-0.84, 0.84]) {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.9, 10), satinSilverMat);
+  // ---- M. ROOF RAILS & SHARK-FIN ANTENNA ----
+  for (const rx of [-0.88, 0.88]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 3.10, 10), satinSilverMat);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(rx, 2.05, -0.28);
+    rail.position.set(rx, 2.26, -0.30);
     fordGroup.add(rail);
 
-    // 3 Mounting Stanchions per side
-    for (const rz of [-1.3, -0.28, 0.9]) {
-      const stanchion = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.12), blackTrim);
-      stanchion.position.set(rx, 1.99, rz);
+    for (const rz of [-1.40, -0.30, 0.95]) {
+      const stanchion = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.09, 0.13), blackTrim);
+      stanchion.position.set(rx, 2.20, rz);
       fordGroup.add(stanchion);
     }
   }
 
-  // Shark Fin Antenna
-  const sharkFin = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 4), fordPaint);
-  sharkFin.position.set(0, 2.05, -1.35);
+  const sharkFin = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.16, 4), fordPaint);
+  sharkFin.position.set(0, 2.26, -1.40);
   sharkFin.rotation.y = Math.PI / 4;
   fordGroup.add(sharkFin);
 
-  // N. Large 18-Inch 6-Split-Spoke Diamond-Cut Off-Road Wheels
-  for (const wx of [-1.06, 1.06]) {
-    for (const wz of [-1.55, 1.45]) {
+  // ---- N. 18-INCH 6-SPOKE DIAMOND-CUT ALLOY WHEELS ----
+  for (const wx of [-1.09, 1.09]) {
+    for (const wz of [-1.60, 1.50]) {
       const wheelGroup = new THREE.Group();
-      wheelGroup.position.set(wx, 0.44, wz);
+      wheelGroup.position.set(wx, 0.50, wz);
       wheelGroup.rotation.z = Math.PI / 2;
 
-      // Off-road all-terrain tire with deep tread
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.30, 24), wheelRubber);
+      // All-terrain tire (taller)
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 24), wheelRubber);
       wheelGroup.add(tire);
 
-      // Inner brake rotor & caliper
-      const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.28, 16), satinSilverMat);
+      const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.30, 16), satinSilverMat);
       wheelGroup.add(rotor);
 
-      const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 0.31), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-      caliper.position.set(0.18, 0, 0);
+      const caliper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.15, 0.32),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+      );
+      caliper.position.set(0.20, 0, 0);
       wheelGroup.add(caliper);
 
-      // Diamond-cut 6-split-spoke alloy rim
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.31, 16), chromeMat);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.33, 16), chromeMat);
       wheelGroup.add(rim);
 
-      // 6 Twin Spokes
+      // 6 twin spokes (diamond-cut)
       for (let s = 0; s < 6; s++) {
         const spokeAngle = (s * Math.PI) / 3;
-        const spoke1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.32), chromeMat);
-        spoke1.position.set(0.12 * Math.cos(spokeAngle - 0.1), 0.12 * Math.sin(spokeAngle - 0.1), 0);
+        const spoke1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.34), chromeMat);
+        spoke1.position.set(0.13 * Math.cos(spokeAngle - 0.1), 0.13 * Math.sin(spokeAngle - 0.1), 0);
         spoke1.rotation.z = spokeAngle;
         wheelGroup.add(spoke1);
 
-        const spoke2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.32), chromeMat);
-        spoke2.position.set(0.12 * Math.cos(spokeAngle + 0.1), 0.12 * Math.sin(spokeAngle + 0.1), 0);
+        const spoke2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.34), chromeMat);
+        spoke2.position.set(0.13 * Math.cos(spokeAngle + 0.1), 0.13 * Math.sin(spokeAngle + 0.1), 0);
         spoke2.rotation.z = spokeAngle;
         wheelGroup.add(spoke2);
       }
 
-      // Center Hub with Blue Ford Dot
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.33, 12), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.09, 0.35, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
+      );
       wheelGroup.add(hub);
 
       fordGroup.add(wheelGroup);
     }
   }
 
-  // O. Rear Tailgate with Full-Width Chrome "ENDEAVOUR" Applique Bar
-  const fTailgateBar = makeBadgeMesh(1.58, 0.12, 0.04, endeavourPlateTex);
-  fTailgateBar.rotation.y = Math.PI;
-  fTailgateBar.position.set(0, 1.05, -2.46);
-  fordGroup.add(fTailgateBar);
+  // ---- O. REAR TAILGATE — C-shaped taillights, full-width chrome trim ----
+  // Full-width chrome trim bar across tailgate
+  const fTailgateChrome = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.10, 0.06), chromeMat);
+  fTailgateChrome.position.set(0, 1.10, -2.46);
+  fordGroup.add(fTailgateChrome);
 
-  // Rear Ruby Red LED Taillights
-  for (const tx of [-0.88, 0.88]) {
-    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.08), taillightMat);
-    tl.position.set(tx, 1.05, -2.46);
-    fordGroup.add(tl);
+  // "ENDEAVOUR" applique badge centered on tailgate chrome bar
+  const fTailgateBadge = makeBadgeMesh(1.60, 0.12, 0.05, endeavourPlateTex);
+  fTailgateBadge.rotation.y = Math.PI;
+  fTailgateBadge.position.set(0, 1.10, -2.49);
+  fordGroup.add(fTailgateBadge);
 
-    const rHaz = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.09), hazardLightMat);
-    rHaz.position.set(tx, 0.94, -2.46);
+  // C-shaped taillights (rear)
+  for (const tx of [-0.90, 0.90]) {
+    const side = tx > 0 ? 1 : -1;
+
+    // Taillight housing
+    const tlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.09), blackTrim);
+    tlHousing.position.set(tx, 1.46, -2.46);
+    fordGroup.add(tlHousing);
+
+    // C-shape: top arm
+    const tlTop = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.09, 0.08), taillightMat);
+    tlTop.position.set(tx, 1.68, -2.47);
+    fordGroup.add(tlTop);
+
+    // C-shape: vertical bar (outer)
+    const tlVert = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.08), taillightMat);
+    tlVert.position.set(tx + side * 0.14, 1.46, -2.47);
+    fordGroup.add(tlVert);
+
+    // C-shape: bottom arm
+    const tlBot = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.09, 0.08), taillightMat);
+    tlBot.position.set(tx, 1.24, -2.47);
+    fordGroup.add(tlBot);
+
+    // Amber hazard section
+    const rHaz = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 0.09), hazardLightMat);
+    rHaz.position.set(tx - side * 0.04, 1.46, -2.47);
     fordGroup.add(rHaz);
   }
 
-  // Rear Lower Bumper with Silver Skid Guard & Twin Exhausts
-  const fRearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.44, 0.32), fordPaint);
-  fRearBumper.position.set(0, 0.44, -2.40);
+  // Rear lower bumper with silver skid guard & twin exhausts
+  const fRearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.48, 0.34), fordPaint);
+  fRearBumper.position.set(0, 0.46, -2.42);
   fordGroup.add(fRearBumper);
 
-  const fRearSkid = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.24, 0.16), satinSilverMat);
-  fRearSkid.position.set(0, 0.38, -2.52);
+  const fRearSkid = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.26, 0.18), satinSilverMat);
+  fRearSkid.position.set(0, 0.38, -2.54);
   fordGroup.add(fRearSkid);
 
-  // Twin Chrome Exhaust Tips
-  for (const ex of [-0.65, 0.65]) {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12), chromeMat);
+  for (const ex of [-0.68, 0.68]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.15, 12), chromeMat);
     pipe.rotation.x = Math.PI / 2;
-    pipe.position.set(ex, 0.26, -2.55);
+    pipe.position.set(ex, 0.28, -2.57);
     fordGroup.add(pipe);
   }
 
   vehiclesGroup.add(fordGroup);
 
   // =========================================================================
-  // 2. MARUTI SUZUKI BALENO - PEARL ARCTIC WHITE (Aerodynamic Premium Hatchback)
-  // Dimensions: 4.05m L x 1.86m W x 1.52m H ("Liquid Flow" Curves, Low Stance 0.28m)
-  // Positioned at x = 2.5, z = -16.4, facing mostly forward into the arena
+  // 2. MARUTI SUZUKI BALENO — PEARL ARCTIC WHITE
+  //    Low, wide, aerodynamic premium hatchback
+  //    Overall: ~4.05m L x 1.86m W x 1.47m H, ground clearance 0.17m
+  //    Positioned at x = 2.5, z = -16.4
   // =========================================================================
   const balenoGroup = new THREE.Group();
   balenoGroup.position.set(2.5, 0, -16.4);
   balenoGroup.rotation.y = -0.21;
 
   const balenoPaint = new THREE.MeshStandardMaterial({
-    color: 0xf4f6fa, // Pearl Arctic White
-    roughness: 0.16,
-    metalness: 0.18,
+    color: 0xf4f6fa, // Pearl Arctic White with slight blue pearl
+    roughness: 0.14,
+    metalness: 0.20,
   });
 
   const nexaCrystalDrlMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    emissive: 0x93c5fd, // NEXA signature crystal blue-white glow
+    emissive: 0x93c5fd,
     emissiveIntensity: 1.8,
     roughness: 0.04,
   });
@@ -857,191 +923,250 @@ function buildVehicles(): THREE.Group {
     roughness: 0.06,
   });
 
-  // A. Aerodynamic Hatchback Underbody & Low Rocker Panels
-  const bChassis = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.24, 3.95), blackTrim);
-  bChassis.position.set(0, 0.24, 0);
+  // ---- A. UNDERBODY ----
+  // Ground clearance ~0.17m: chassis from y=0 to y=0.17
+  const bChassis = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.17, 3.95), blackTrim);
+  bChassis.position.set(0, 0.085, 0);
   balenoGroup.add(bChassis);
 
-  // B. "Liquid Flow" Curving Lower Body
-  const bLowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.58, 4.05), balenoPaint);
-  bLowerBody.position.set(0, 0.56, 0);
+  // ---- B. LOWER BODY — wide, low, sporty ----
+  // Lower body: y=0.17 to y=0.68, height=0.51m
+  const bLowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.51, 4.05), balenoPaint);
+  bLowerBody.position.set(0, 0.425, 0);
   bLowerBody.castShadow = true;
   balenoGroup.add(bLowerBody);
 
-  // Curved Shoulder Crease Line along the sides
+  // Curved shoulder crease lines on sides
   for (const sx of [-0.94, 0.94]) {
-    const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 3.85), balenoPaint);
-    shoulder.position.set(sx, 0.74, 0);
+    const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.055, 3.85), balenoPaint);
+    shoulder.position.set(sx, 0.60, 0);
     balenoGroup.add(shoulder);
 
-    // Chrome Window Beltline
-    const bChromeBelt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 2.45), chromeMat);
-    bChromeBelt.position.set(sx + (sx > 0 ? 0.01 : -0.01), 0.92, -0.15);
+    // Chrome window beltline
+    const bChromeBelt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 2.40), chromeMat);
+    bChromeBelt.position.set(sx + (sx > 0 ? 0.01 : -0.01), 0.78, -0.14);
     balenoGroup.add(bChromeBelt);
 
-    // Chrome Door Handles
-    for (const hz of [0.40, -0.48]) {
+    // Chrome door handles (2 doors + hatch)
+    for (const hz of [0.42, -0.46]) {
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.14), chromeMat);
-      handle.position.set(sx + (sx > 0 ? 0.025 : -0.025), 0.76, hz);
+      handle.position.set(sx + (sx > 0 ? 0.025 : -0.025), 0.64, hz);
       balenoGroup.add(handle);
     }
   }
 
-  // C. Sloping Aerodynamic Bonnet / Hood
-  const bHood = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.16, 1.35), balenoPaint);
-  bHood.position.set(0, 0.82, 1.35);
-  bHood.rotation.x = -0.16; // Aerodynamic aggressive forward slope
+  // ---- C. SWEPT-BACK AERODYNAMIC HOOD with creases ----
+  // Hood slopes aggressively forward — sporty proportion
+  const bHood = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 1.40), balenoPaint);
+  bHood.position.set(0, 0.72, 1.36);
+  bHood.rotation.x = -0.18; // aggressive forward slope
   bHood.castShadow = true;
   balenoGroup.add(bHood);
 
-  // D. Blacked-Out "Floating Roof" Greenhouse (Signature Baleno Style)
-  const bCabin = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.64, 2.50), balenoPaint);
-  bCabin.position.set(0, 1.20, -0.16);
+  // Hood crease lines (swept-back aerodynamic style)
+  for (const bx of [-0.46, 0.46]) {
+    const crease = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.03, 1.28), balenoPaint);
+    crease.position.set(bx, 0.79, 1.30);
+    crease.rotation.x = -0.18;
+    balenoGroup.add(crease);
+  }
+
+  // ---- D. LOW, SLEEK CABIN — clearly a hatchback, NOT a sedan ----
+  // Cabin: 1.60m W x 0.72m H x 2.45m L — low roofline, sporty
+  const bCabin = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.72, 2.45), balenoPaint);
+  bCabin.position.set(0, 1.08, -0.18);
   bCabin.castShadow = true;
   balenoGroup.add(bCabin);
 
-  // Jet-Black A-Pillars, B-Pillars, and C-Pillars for the Floating Roof look
-  for (const px of [-0.78, 0.78]) {
-    const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.08), glossBlack);
-    aPillar.position.set(px, 1.20, 0.96);
-    aPillar.rotation.x = -0.62;
+  // Blacked-out floating roof (signature Baleno style)
+  // Roof tapers toward rear
+  const bRoof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.07, 2.30), balenoPaint);
+  bRoof.position.set(0, 1.455, -0.22);
+  balenoGroup.add(bRoof);
+
+  // Jet-black A/B/C pillars for the floating roof look
+  for (const px of [-0.80, 0.80]) {
+    const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.09), glossBlack);
+    aPillar.position.set(px, 1.08, 0.94);
+    aPillar.rotation.x = -0.64;
     balenoGroup.add(aPillar);
 
-    const bPillar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.60, 0.12), glossBlack);
-    bPillar.position.set(px, 1.20, -0.10);
+    const bPillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.13), glossBlack);
+    bPillar.position.set(px, 1.08, -0.12);
     balenoGroup.add(bPillar);
 
-    const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.60, 0.14), glossBlack);
-    cPillar.position.set(px, 1.20, -1.18);
-    cPillar.rotation.x = 0.52;
+    const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.16), glossBlack);
+    cPillar.position.set(px, 1.08, -1.14);
+    cPillar.rotation.x = 0.54;
     balenoGroup.add(cPillar);
   }
 
-  // Steeply Raked Aerodynamic Windshield
-  const bWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.50, 0.74), glassMat);
-  bWindshield.rotation.x = -0.66;
-  bWindshield.position.set(0, 1.22, 1.05);
+  // Steeply raked aerodynamic windshield
+  const bWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.78), glassMat);
+  bWindshield.rotation.x = -0.68;
+  bWindshield.position.set(0, 1.10, 1.02);
   balenoGroup.add(bWindshield);
 
-  // Sloping Rear Hatch Window
-  const bRearGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.66), glassMat);
-  bRearGlass.rotation.x = 0.54;
+  // Sloping rear hatch window (hatchback characteristic)
+  const bRearGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 0.70), glassMat);
+  bRearGlass.rotation.x = 0.58;
   bRearGlass.rotation.y = Math.PI;
-  bRearGlass.position.set(0, 1.20, -1.42);
+  bRearGlass.position.set(0, 1.08, -1.44);
   balenoGroup.add(bRearGlass);
 
-  // E. Integrated Sporty Rear Roof Lip Spoiler with High-Mount LED Brake Light
-  const bSpoiler = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.08, 0.32), balenoPaint);
-  bSpoiler.position.set(0, 1.54, -1.42);
+  // 2-row side windows (front + rear passenger)
+  const bWinZ = [0.56, -0.44];
+  const bWinW = [0.90, 0.78];
+  for (const sx of [-0.81, 0.81]) {
+    for (let r = 0; r < 2; r++) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(bWinW[r], 0.60), glassMat);
+      win.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      win.position.set(sx, 1.10, bWinZ[r]);
+      balenoGroup.add(win);
+    }
+  }
+
+  // ---- E. INTEGRATED REAR ROOF LIP SPOILER ----
+  const bSpoiler = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.07, 0.30), balenoPaint);
+  bSpoiler.position.set(0, 1.49, -1.44);
   balenoGroup.add(bSpoiler);
 
-  const bHighStop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.04), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-  bHighStop.position.set(0, 1.54, -1.58);
+  const bHighStop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.38, 0.03, 0.045),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  bHighStop.position.set(0, 1.49, -1.60);
   balenoGroup.add(bHighStop);
 
-  // F. NEXA Wave Grille with Black Honeycomb Mesh
-  const bGrille = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.36, 0.08), blackTrim);
-  bGrille.position.set(0, 0.68, 2.02);
-  balenoGroup.add(bGrille);
+  // ---- F. WIDE TRAPEZOIDAL FRONT GRILLE — nearly full width, chrome-accented ----
+  // Grille outer chrome frame — wide, trapezoidal
+  const bGrilleFrame = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.38, 0.10), chromeMat);
+  bGrilleFrame.position.set(0, 0.60, 2.03);
+  balenoGroup.add(bGrilleFrame);
 
-  const bGrilleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.30, 0.04), new THREE.MeshBasicMaterial({ map: honeycombTex }));
-  bGrilleMesh.position.set(0, 0.68, 2.06);
+  // Grille mesh backing (dark)
+  const bGrilleMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1.62, 0.30, 0.05),
+    new THREE.MeshBasicMaterial({ map: honeycombTex })
+  );
+  bGrilleMesh.position.set(0, 0.60, 2.07);
   balenoGroup.add(bGrilleMesh);
 
-  // G. Signature Chrome "Wave Smile" Trim (Connecting Grille to Headlights)
-  const bChromeSmile = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.04, 0.10), chromeMat);
-  bChromeSmile.position.set(0, 0.52, 2.06);
+  // Chrome "wave smile" lower trim connecting grille to headlights
+  const bChromeSmile = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.045, 0.12), chromeMat);
+  bChromeSmile.position.set(0, 0.46, 2.07);
   balenoGroup.add(bChromeSmile);
 
-  // H. MASSIVE ACCURATE CHROME SUZUKI "S" EMBLEM (0.54m x 0.54m Centered)
-  const suzukiLogoBadge = makeBadgeMesh(0.54, 0.54, 0.05, suzukiLogoTex);
-  suzukiLogoBadge.position.set(0, 0.68, 2.09);
+  // Chrome upper grille bar accent
+  const bUpperBar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.038, 0.10), chromeMat);
+  bUpperBar.position.set(0, 0.78, 2.03);
+  balenoGroup.add(bUpperBar);
+
+  // ---- G. MASSIVE SUZUKI "S" BADGE — 0.55m x 0.55m, raised prominently ----
+  const suzukiLogoBadge = makeBadgeMesh(0.55, 0.55, 0.055, suzukiLogoTex);
+  suzukiLogoBadge.position.set(0, 0.60, 2.10);
   balenoGroup.add(suzukiLogoBadge);
 
-  // I. Swept-Back Elongated Teardrop Headlights + 3-Block Crystal LED DRLs
-  for (const hx of [-0.74, 0.74]) {
-    // Teardrop swept-back housing
-    const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.20, 0.18), chromeMat);
-    hlHousing.position.set(hx, 0.74, 2.02);
-    hlHousing.rotation.y = hx > 0 ? -0.18 : 0.18;
+  // ---- H. SWEPT-BACK BOOMERANG LED PROJECTOR HEADLIGHTS ----
+  for (const hx of [-0.76, 0.76]) {
+    const side = hx > 0 ? 1 : -1;
+
+    // Swept-back teardrop housing
+    const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.22, 0.20), chromeMat);
+    hlHousing.position.set(hx, 0.72, 2.02);
+    hlHousing.rotation.y = side * -0.20;
     balenoGroup.add(hlHousing);
 
-    // NEXA Signature 3-Block Crystal LED DRL Cubes
+    // 3-block crystal LED DRL cubes (boomerang shape)
     for (let k = 0; k < 3; k++) {
-      const crystalBlock = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.04), nexaCrystalDrlMat);
-      const kOffset = hx > 0 ? (-0.11 + k * 0.07) : (0.11 - k * 0.07);
-      crystalBlock.position.set(hx + kOffset, 0.68, 2.08);
-      crystalBlock.rotation.y = hx > 0 ? -0.18 : 0.18;
+      const crystalBlock = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.045), nexaCrystalDrlMat);
+      const kOffset = side > 0 ? (-0.12 + k * 0.08) : (0.12 - k * 0.08);
+      crystalBlock.position.set(hx + kOffset, 0.66, 2.09);
+      crystalBlock.rotation.y = side * -0.20;
       balenoGroup.add(crystalBlock);
     }
 
-    // High-Intensity Round Projector Headlamp Lens
-    const projLens = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 16), balenoProjectorMat);
+    // Boomerang DRL arm (outer sweep)
+    const drlArm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.035, 0.035), nexaCrystalDrlMat);
+    drlArm.position.set(hx + side * 0.06, 0.78, 2.08);
+    drlArm.rotation.y = side * -0.20;
+    drlArm.rotation.z = side * 0.18;
+    balenoGroup.add(drlArm);
+
+    // High-intensity round projector headlamp lens
+    const projLens = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.055, 16), balenoProjectorMat);
     projLens.rotation.x = Math.PI / 2;
-    projLens.position.set(hx + (hx > 0 ? 0.06 : -0.06), 0.76, 2.07);
+    projLens.position.set(hx + side * 0.06, 0.74, 2.08);
     balenoGroup.add(projLens);
 
-    // Outer Amber Hazard Blinker
-    const bHaz = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.06), hazardLightMat);
-    bHaz.position.set(hx + (hx > 0 ? 0.18 : -0.18), 0.76, 2.00);
-    bHaz.rotation.y = hx > 0 ? -0.18 : 0.18;
+    // Outer amber hazard blinker
+    const bHaz = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.16, 0.065), hazardLightMat);
+    bHaz.position.set(hx + side * 0.20, 0.74, 2.00);
+    bHaz.rotation.y = side * -0.20;
     balenoGroup.add(bHaz);
   }
 
-  // J. Aerodynamic Front Bumper with Chin Lip & Wide Air Dam
-  const bFrontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.36, 0.30), balenoPaint);
-  bFrontBumper.position.set(0, 0.38, 2.00);
+  // ---- I. SPORTY LOWER FRONT BUMPER with wide air dam ----
+  const bFrontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.38, 0.32), balenoPaint);
+  bFrontBumper.position.set(0, 0.36, 2.00);
   balenoGroup.add(bFrontBumper);
 
-  // Lower Black Trapezoidal Air Dam
-  const bLowerDam = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 0.08), blackTrim);
-  bLowerDam.position.set(0, 0.32, 2.08);
+  // Wide lower air dam (trapezoidal, full-width character)
+  const bLowerDam = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.18, 0.09), blackTrim);
+  bLowerDam.position.set(0, 0.28, 2.09);
   balenoGroup.add(bLowerDam);
 
-  // Official "BALENO" License Plate
-  const bPlateBadge = makeBadgeMesh(0.56, 0.14, 0.04, balenoPlateTex);
-  bPlateBadge.position.set(0, 0.44, 2.14);
+  // Central duct mesh in air dam
+  const bAirDuctMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.80, 0.14, 0.05),
+    new THREE.MeshBasicMaterial({ map: honeycombTex })
+  );
+  bAirDuctMesh.position.set(0, 0.28, 2.12);
+  balenoGroup.add(bAirDuctMesh);
+
+  // "BALENO" license plate badge
+  const bPlateBadge = makeBadgeMesh(0.58, 0.14, 0.04, balenoPlateTex);
+  bPlateBadge.position.set(0, 0.46, 2.15);
   balenoGroup.add(bPlateBadge);
 
-  // Round Projector Fog Lamps in Sculpted Scoops
-  for (const fx of [-0.66, 0.66]) {
-    const fogHousing = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.08), blackTrim);
-    fogHousing.position.set(fx, 0.34, 2.08);
+  // Round projector fog lamps in sculpted scoops
+  for (const fx of [-0.68, 0.68]) {
+    const fogHousing = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.17, 0.09), blackTrim);
+    fogHousing.position.set(fx, 0.32, 2.09);
     balenoGroup.add(fogHousing);
 
-    const fogLens = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), balenoProjectorMat);
+    const fogLens = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.045, 12), balenoProjectorMat);
     fogLens.rotation.x = Math.PI / 2;
-    fogLens.position.set(fx, 0.34, 2.12);
+    fogLens.position.set(fx, 0.32, 2.13);
     balenoGroup.add(fogLens);
   }
 
-  // K. Aerodynamic White Side Mirrors with Slim LED Blinker
+  // ---- J. AERODYNAMIC SIDE MIRRORS (white body-color) ----
   for (const mx of [-1.02, 1.02]) {
-    const mStem = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.035, 0.06), glossBlack);
-    mStem.position.set(mx * 0.90, 1.00, 0.85);
+    const mStem = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.038, 0.065), glossBlack);
+    mStem.position.set(mx * 0.90, 0.88, 0.86);
     balenoGroup.add(mStem);
 
-    const mCap = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.12, 0.14), balenoPaint);
-    mCap.position.set(mx, 1.01, 0.85);
+    const mCap = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.13, 0.15), balenoPaint);
+    mCap.position.set(mx, 0.89, 0.86);
     balenoGroup.add(mCap);
 
-    const mBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.03), hazardLightMat);
-    mBlinker.position.set(mx, 1.00, 0.91);
+    const mBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.022, 0.032), hazardLightMat);
+    mBlinker.position.set(mx, 0.88, 0.92);
     balenoGroup.add(mBlinker);
   }
 
-  // L. 16-Inch Precision Multi-Spoke Turbine Alloy Wheels
+  // ---- K. 16-INCH PRECISION MULTI-SPOKE TURBINE ALLOY WHEELS ----
   for (const wx of [-0.94, 0.94]) {
-    for (const wz of [-1.28, 1.25]) {
+    for (const wz of [-1.28, 1.26]) {
       const wheelGroup = new THREE.Group();
       wheelGroup.position.set(wx, 0.33, wz);
       wheelGroup.rotation.z = Math.PI / 2;
 
-      // Low-profile radial tire
+      // Low-profile radial tire (smaller than Endeavour)
       const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 20), wheelRubber);
       wheelGroup.add(tire);
 
-      // Inner brake rotor & silver caliper
       const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.22, 14), satinSilverMat);
       wheelGroup.add(rotor);
 
@@ -1049,20 +1174,18 @@ function buildVehicles(): THREE.Group {
       caliper.position.set(0.14, 0, 0);
       wheelGroup.add(caliper);
 
-      // Dual-tone turbine alloy rim
       const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.25, 12), chromeMat);
       wheelGroup.add(rim);
 
-      // 8 Turbine Spoke blades
+      // 8 turbine spoke blades
       for (let s = 0; s < 8; s++) {
         const spokeAngle = (s * Math.PI) / 4;
         const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.03, 0.26), chromeMat);
         spoke.position.set(0.10 * Math.cos(spokeAngle), 0.10 * Math.sin(spokeAngle), 0);
-        spoke.rotation.z = spokeAngle + 0.2; // Turbine spiral twist
+        spoke.rotation.z = spokeAngle + 0.2;
         wheelGroup.add(spoke);
       }
 
-      // Center Hub with Chrome Suzuki "S"
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.27, 10), glossBlack);
       wheelGroup.add(hub);
 
@@ -1070,29 +1193,40 @@ function buildVehicles(): THREE.Group {
     }
   }
 
-  // M. Rear Hatch with Full-Width Chrome Boot Strip & C-Shaped LED Taillights
-  const bChromeBootStrip = makeBadgeMesh(1.36, 0.08, 0.03, balenoPlateTex);
+  // ---- L. REAR HATCH — full-width chrome boot strip, C-shaped taillights ----
+  const bChromeBootStrip = makeBadgeMesh(1.40, 0.08, 0.035, balenoPlateTex);
   bChromeBootStrip.rotation.y = Math.PI;
-  bChromeBootStrip.position.set(0, 0.88, -2.04);
+  bChromeBootStrip.position.set(0, 0.78, -2.05);
   balenoGroup.add(bChromeBootStrip);
 
-  for (const tx of [-0.76, 0.76]) {
-    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.08), taillightMat);
-    tl.position.set(tx, 0.82, -2.03);
-    balenoGroup.add(tl);
+  for (const tx of [-0.78, 0.78]) {
+    const side = tx > 0 ? 1 : -1;
 
-    const rHaz = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.09), hazardLightMat);
-    rHaz.position.set(tx, 0.82, -2.04);
+    // C-shape taillight housing
+    const tlTop = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.09), taillightMat);
+    tlTop.position.set(tx, 0.96, -2.04);
+    balenoGroup.add(tlTop);
+
+    const tlVert = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.09), taillightMat);
+    tlVert.position.set(tx + side * 0.12, 0.80, -2.04);
+    balenoGroup.add(tlVert);
+
+    const tlBot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.09), taillightMat);
+    tlBot.position.set(tx, 0.64, -2.04);
+    balenoGroup.add(tlBot);
+
+    const rHaz = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.09), hazardLightMat);
+    rHaz.position.set(tx - side * 0.04, 0.80, -2.05);
     balenoGroup.add(rHaz);
   }
 
-  // Rear Bumper with Lower Diffuser Lip
-  const bRearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.36, 0.26), balenoPaint);
-  bRearBumper.position.set(0, 0.40, -1.98);
+  // Rear bumper with diffuser lip
+  const bRearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.38, 0.28), balenoPaint);
+  bRearBumper.position.set(0, 0.38, -1.98);
   balenoGroup.add(bRearBumper);
 
-  const bDiffuser = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.12, 0.08), blackTrim);
-  bDiffuser.position.set(0, 0.26, -2.08);
+  const bDiffuser = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.13, 0.09), blackTrim);
+  bDiffuser.position.set(0, 0.24, -2.09);
   balenoGroup.add(bDiffuser);
 
   vehiclesGroup.add(balenoGroup);
