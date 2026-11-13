@@ -1,8 +1,11 @@
+import { AIDifficulty } from '../data/matchConfig';
+
 export interface SetupScreenSettings {
   toss: 'bat' | 'bowl';
   overs: number;
   teamSize: number;
   trialBallEnabled: boolean;
+  difficulty: AIDifficulty;
 }
 
 export interface SetupScreenCallbacks {
@@ -18,6 +21,7 @@ export class SetupScreen {
   overs = 3;
   teamSize = 3;
   trialBallEnabled = true;
+  difficulty: AIDifficulty = 'medium';
   isActive = false;
 
   constructor(callbacks: SetupScreenCallbacks = {}) {
@@ -245,7 +249,22 @@ export class SetupScreen {
           <div class="setup-btn-grid" id="setup-team-size-buttons"></div>
         </div>
 
-        <!-- 4. House Rules -->
+        <!-- 4. Difficulty Level -->
+        <div class="setup-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <h3>4. AI Difficulty</h3>
+            <span id="setup-difficulty-desc" style="font-size: 11px; color: #94a3b8; font-weight: 600;">
+              Balanced AI • Smart ground play & tight lengths
+            </span>
+          </div>
+          <div class="setup-btn-grid" id="setup-difficulty-buttons">
+            <button class="setup-opt-btn ${this.difficulty === 'easy' ? 'active' : ''}" data-diff="easy">🟢 Easy</button>
+            <button class="setup-opt-btn ${this.difficulty === 'medium' ? 'active' : ''}" data-diff="medium">🟡 Medium</button>
+            <button class="setup-opt-btn ${this.difficulty === 'hard' ? 'active' : ''}" data-diff="hard">🔴 Hard</button>
+          </div>
+        </div>
+
+        <!-- 5. House Rules -->
         <div class="setup-card">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -403,6 +422,25 @@ export class SetupScreen {
       });
     });
 
+    // Difficulty Buttons
+    const diffDesc = this.container.querySelector('#setup-difficulty-desc') as HTMLElement;
+    const diffDescMap: Record<AIDifficulty, string> = {
+      easy: 'Gentle AI • Forgiving bowling & relaxed batting',
+      medium: 'Balanced AI • Smart ground play & tight lengths',
+      hard: 'Gully Pro • Lethal yorkers, crafty spin & clinical gap shots',
+    };
+    this.container.querySelectorAll('[data-diff]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.difficulty = (btn as HTMLElement).dataset.diff as AIDifficulty;
+        this.container.querySelectorAll('[data-diff]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (diffDesc) {
+          diffDesc.textContent = diffDescMap[this.difficulty] || '';
+        }
+      });
+    });
+
     // Trial Ball Toggle
     const trialBtn = this.container.querySelector('#btn-trial-toggle') as HTMLButtonElement;
     trialBtn?.addEventListener('click', (e) => {
@@ -421,6 +459,7 @@ export class SetupScreen {
         overs: this.overs,
         teamSize: this.teamSize,
         trialBallEnabled: this.trialBallEnabled,
+        difficulty: this.difficulty,
       });
     });
   }

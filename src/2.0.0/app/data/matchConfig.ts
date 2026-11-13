@@ -9,6 +9,7 @@ export type ShotType = 'safe' | 'risky';
 export type ShotAim = 'left' | 'mid' | 'right';
 export type BowlType = 'flat' | 'lofted' | 'legspin' | 'offspin';
 export type FieldPreset = 'attacking' | 'balanced' | 'defensive';
+export type AIDifficulty = 'easy' | 'medium' | 'hard';
 
 export interface TeamScoreHistory {
   ballIndex: number;
@@ -42,6 +43,7 @@ export interface MatchConfig {
   overs: number;
   teamSize: number;
   trialBallEnabled: boolean;
+  difficulty: AIDifficulty;
   currentInnings: 1 | 2;
   teamA: TeamState;
   teamB: TeamState;
@@ -74,6 +76,7 @@ export function createDefaultMatchConfig(): MatchConfig {
     overs: 3,
     teamSize: 3,
     trialBallEnabled: true,
+    difficulty: 'medium',
     currentInnings: 1,
     teamA: {
       name: 'TEAM A (You)',

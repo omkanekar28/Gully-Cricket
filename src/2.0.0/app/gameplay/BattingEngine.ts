@@ -3,7 +3,7 @@ import { Human } from '../entities/Human';
 import { Ball } from '../physics/Ball';
 import { COURT } from '../data/courtConfig';
 import { Player } from '../data/players';
-import { LiveBattingStats } from '../data/matchConfig';
+import { LiveBattingStats, AIDifficulty } from '../data/matchConfig';
 import {
   setBatterStancePose,
   applyIdleBatTap,
@@ -33,6 +33,9 @@ export class BattingEngine {
   selectedShotPower = 70;
   activeBatterData: Player | null = null;
   activeLiveStats: LiveBattingStats | null = null;
+  isCpuBatter = false;
+  cpuGroundStroke = true;
+  cpuCustomAimX: number | undefined = undefined;
 
   // Footwork offsets relative to base crease
   mx = 0;
@@ -96,8 +99,34 @@ export class BattingEngine {
     this.selectedShotPower = power;
     this.activeBatterData = batterData;
     this.activeLiveStats = liveStats;
+    this.isCpuBatter = false;
+    this.cpuGroundStroke = false;
+    this.cpuCustomAimX = undefined;
 
     // Check if ball is already in hitting window right at trigger
+    this.checkBatBallContact(0.22);
+  }
+
+  triggerCPUSwing(
+    shotDir: ShotDirection = 'straight_drive',
+    power = 70,
+    batterData: Player | null,
+    liveStats: LiveBattingStats,
+    groundStroke = true,
+    customAimX?: number
+  ) {
+    this.isDefending = false;
+    this.isSwinging = true;
+    this.hasConnected = false;
+    this.swingTimer = 0;
+    this.currentShotDir = shotDir;
+    this.selectedShotPower = power;
+    this.activeBatterData = batterData;
+    this.activeLiveStats = liveStats;
+    this.isCpuBatter = true;
+    this.cpuGroundStroke = groundStroke;
+    this.cpuCustomAimX = customAimX;
+
     this.checkBatBallContact(0.22);
   }
 
@@ -115,6 +144,7 @@ export class BattingEngine {
       this.hasConnected = true;
       const shotType = this.selectedShotPower > 70 ? 'risky' : 'safe';
       const isLefty = this.batter.hand === 'left';
+      const groundStroke = this.isCpuBatter ? this.cpuGroundStroke : this.selectedShotPower <= 70;
 
       const result = executeBatContact(
         this.ball,
@@ -124,7 +154,9 @@ export class BattingEngine {
         this.selectedShotPower,
         shotType,
         isLefty,
-        progress
+        progress,
+        groundStroke,
+        this.cpuCustomAimX
       );
 
       this.callbacks.onToast?.(result.toastTitle, result.toastDesc, 1300);
@@ -223,34 +255,139 @@ export class BattingEngine {
 
   /**
    * Automated Batting AI for CPU Batters
+   * Smarter, harder to dismiss, plays authentic ground strokes to avoid direct wall outs,
+   * defends yorkers/lethal deliveries, and clinical gap finding based on difficulty.
    */
-  updateCPUBatting(dt: number, batterData: Player | null, liveStats: LiveBattingStats) {
+  updateCPUBatting(
+    dt: number,
+    batterData: Player | null,
+    liveStats: LiveBattingStats,
+    difficulty: AIDifficulty = 'medium'
+  ) {
     if (!this.ball.live || this.ball.isHit) return;
 
-    // Slide smoothly into line with incoming delivery
-    const desiredBatLineX = THREE.MathUtils.clamp(this.ball.pos.x, -0.65, 0.65);
-    const targetX = desiredBatLineX - (this.batter.hand === 'left' ? -0.3 : 0.3);
-    this.batter.root.position.x = THREE.MathUtils.lerp(this.batter.root.position.x, targetX, 0.35);
+    const batZ = this.batter.root.position.z;
+    const isLefty = this.batter.hand === 'left';
+    const dz = batZ - this.ball.pos.z;
+    const vz = Math.max(1.0, this.ball.vel.z);
+    const eta = dz / vz;
 
-    // Trigger CPU swing or block as ball approaches crease
-    if (this.ball.pos.z >= COURT.stumpsBatZ - 2.8 && !this.isSwinging && !this.isDefending) {
-      const batSkill = (batterData?.bat || 7) / 10;
-      const willDefend = this.ball.deliveryType === 'lofted' ? false : Math.random() < 0.22;
+    // Projected arrival line at crease (anticipates spin breaks & angle)
+    const projectedX = THREE.MathUtils.clamp(
+      this.ball.pos.x + this.ball.vel.x * Math.max(0, eta),
+      -1.2,
+      1.2
+    );
+
+    // Footwork: slide cleanly into line with projected ball line
+    const targetRootX = projectedX - (isLefty ? -0.3 : 0.3);
+    const footworkSpeed =
+      difficulty === 'hard' ? 0.52 : difficulty === 'medium' ? 0.38 : 0.24;
+    this.batter.root.position.x = THREE.MathUtils.lerp(
+      this.batter.root.position.x,
+      targetRootX,
+      footworkSpeed
+    );
+
+    // If already defending, ensure bat continues tracking line precisely
+    if (this.isDefending) {
+      this.batter.root.position.x = THREE.MathUtils.lerp(
+        this.batter.root.position.x,
+        targetRootX,
+        0.5
+      );
+      return;
+    }
+
+    if (this.isSwinging) return;
+
+    // Dynamic timing trigger: sweet spot is at progress ~0.40 of 0.54s swing (= ~0.216s)
+    let triggerEta = 0.22;
+    if (difficulty === 'hard') {
+      triggerEta = 0.215 + (Math.random() * 0.016 - 0.008);
+    } else if (difficulty === 'medium') {
+      triggerEta = 0.22 + (Math.random() * 0.04 - 0.02);
+    } else {
+      triggerEta = 0.23 + (Math.random() * 0.10 - 0.05);
+    }
+
+    if (eta <= triggerEta && dz > -0.4) {
+      const isThreateningStumps = Math.abs(projectedX) < 0.28;
+      const isLowBall = this.ball.pos.y < 0.45;
+      const isYorker = isLowBall && isThreateningStumps;
+
+      // 1. Decision to Defend
+      let willDefend = false;
+      if (this.ball.deliveryType === 'lofted') {
+        // Never block a lofted floater into a pop-up catch
+        willDefend = false;
+      } else if (isYorker) {
+        // Block lethal yorkers right on the stumps along the carpet
+        const blockChance =
+          difficulty === 'hard' ? 0.85 : difficulty === 'medium' ? 0.70 : 0.45;
+        willDefend = Math.random() < blockChance;
+      } else {
+        const generalBlockChance =
+          difficulty === 'hard' ? 0.06 : difficulty === 'medium' ? 0.14 : 0.26;
+        willDefend = Math.random() < generalBlockChance;
+      }
 
       if (willDefend) {
         this.setDefensiveStance(true);
-      } else {
-        // Choose shot based on ball line
-        let shot: ShotDirection = 'straight_drive';
-        if (this.ball.pos.x < -0.2) {
-          shot = this.batter.hand === 'left' ? 'diagonal_leg' : 'diagonal_off';
-        } else if (this.ball.pos.x > 0.2) {
-          shot = this.batter.hand === 'left' ? 'diagonal_off' : 'diagonal_leg';
-        }
-
-        const power = Math.random() < (0.3 + batSkill * 0.4) ? 85 : 65;
-        this.triggerSwing(shot, power, batterData, liveStats);
+        return;
       }
+
+      // 2. Shot Selection & Clinical Gap Placement
+      let shot: ShotDirection = 'straight_drive';
+      let customAimX: number | undefined = undefined;
+
+      if (projectedX < -0.35) {
+        // Wide outside off
+        if (Math.random() < 0.45) {
+          shot = 'side_touch_off'; // Cut shot along pavers
+        } else {
+          shot = isLefty ? 'diagonal_leg' : 'diagonal_off';
+          customAimX = -0.32; // Gap between Cover and Mid-Off
+        }
+      } else if (projectedX > 0.35) {
+        // Down leg / on pads
+        if (Math.random() < 0.45) {
+          shot = 'side_touch_leg'; // Glance along pavers
+        } else {
+          shot = isLefty ? 'diagonal_off' : 'diagonal_leg';
+          customAimX = 0.32; // Gap between Mid-Wicket and Bowler
+        }
+      } else {
+        // Straight on stumps: punch firmly down the ground into bowler gaps for 4!
+        shot = 'straight_drive';
+        if (difficulty === 'hard' || difficulty === 'medium') {
+          // Punch past either side of the bowler
+          customAimX = Math.random() < 0.5 ? -0.15 : 0.16;
+        }
+      }
+
+      // 3. Power & Ground Stroke Control
+      let power = 70;
+      let groundStroke = true;
+
+      if (difficulty === 'hard') {
+        power = Math.random() < 0.65 ? 78 : 72;
+        groundStroke = Math.random() < 0.95; // 95% ground strokes (avoids all direct wall outs!)
+      } else if (difficulty === 'medium') {
+        power = Math.random() < 0.55 ? 72 : 66;
+        groundStroke = Math.random() < 0.88;
+      } else {
+        power = Math.random() < 0.4 ? 68 : 58;
+        groundStroke = Math.random() < 0.65; // 35% lofted, gives user catch/out chances
+      }
+
+      // Rage boost if active
+      if (batterData?.hasRage && liveStats.rageActive) {
+        power = 92;
+        groundStroke = true; // Even in rage, smash along pavers for a screaming 4!
+      }
+
+      this.triggerCPUSwing(shot, power, batterData, liveStats, groundStroke, customAimX);
     }
   }
 

@@ -139,17 +139,24 @@ export class FieldersManager {
           };
         }
 
-        // Direct Catch or One-Drop Catch
-        const isCatchEligible = (ball.bounces <= 1 && ball.pos.y < 2.0);
+        // Direct Catch (0 bounces post-hit) or One-Drop Catch (1 bounce post-hit)
+        const isAirCatch = ball.bouncesPostHit === 0 && ball.pos.y > 0.18 && ball.pos.y < 2.2;
+        const isOneDropCatch = ball.bouncesPostHit === 1 && ball.pos.y > 0.15 && ball.pos.y < 1.6;
+        const isCatchEligible = isAirCatch || isOneDropCatch;
+
         const fieldingSkill = (f.playerData?.field || 6) / 10;
-        const takesCatch = Math.random() < (0.50 + fieldingSkill * 0.35);
+        // Direct catches are cleaner; one-drop catches on pavers have lower success rate
+        const catchProb = isAirCatch
+          ? 0.45 + fieldingSkill * 0.35
+          : 0.28 + fieldingSkill * 0.28;
+        const takesCatch = Math.random() < catchProb;
 
         if (isCatchEligible && takesCatch) {
-          const catchType = ball.bounces === 0 ? 'DIRECT CATCH!' : 'ONE-DROP CATCH!';
+          const catchType = isAirCatch ? 'DIRECT CATCH!' : 'ONE-DROP CATCH!';
           triggerReaction('fielder_catch', {
             fielder: f,
             catcherName: catcherName,
-            ballBounce: ball.bounces,
+            ballBounce: ball.bouncesPostHit,
           });
           return {
             intercepted: true,

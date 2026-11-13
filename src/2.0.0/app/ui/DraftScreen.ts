@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Player, PLAYERS } from '../data/players';
 import { Human, createPoseObj } from '../entities/Human';
+import { AIDifficulty } from '../data/matchConfig';
 
 export interface DraftScreenCallbacks {
   onStartMatch?: (settings: {
@@ -9,6 +10,7 @@ export interface DraftScreenCallbacks {
     overs: number;
     userToss: 'bat' | 'bowl';
     trialBallEnabled?: boolean;
+    difficulty?: AIDifficulty;
   }) => void;
   onToast?: (title: string, desc: string, duration?: number) => void;
   onLockIn?: () => void;
@@ -27,6 +29,7 @@ export class DraftScreen {
   overs = 2;
   userToss: 'bat' | 'bowl' = 'bat';
   trialBallEnabled = true;
+  difficulty: AIDifficulty = 'medium';
 
   highlightedIndex = 0;
   isLockingIn = false;
@@ -512,12 +515,16 @@ export class DraftScreen {
     teamSize: number;
     userToss: 'bat' | 'bowl';
     trialBallEnabled?: boolean;
+    difficulty?: AIDifficulty;
   }) {
     this.overs = settings.overs;
     this.teamSize = settings.teamSize;
     this.userToss = settings.userToss;
     if (settings.trialBallEnabled !== undefined) {
       this.trialBallEnabled = settings.trialBallEnabled;
+    }
+    if (settings.difficulty !== undefined) {
+      this.difficulty = settings.difficulty;
     }
     this.open();
   }
@@ -934,6 +941,7 @@ export class DraftScreen {
       overs: this.overs,
       userToss: this.userToss,
       trialBallEnabled: this.trialBallEnabled,
+      difficulty: this.difficulty,
     });
   }
 

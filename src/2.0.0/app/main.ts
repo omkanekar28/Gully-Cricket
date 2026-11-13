@@ -96,6 +96,7 @@ const setupScreen = new SetupScreen({
       teamSize: settings.teamSize,
       userToss: settings.toss,
       trialBallEnabled: settings.trialBallEnabled,
+      difficulty: settings.difficulty,
     });
   },
 });
@@ -112,7 +113,8 @@ const draftScreen = new DraftScreen({
       settings.teamB,
       settings.overs,
       settings.userToss === 'bat',
-      settings.trialBallEnabled ?? true
+      settings.trialBallEnabled ?? true,
+      settings.difficulty ?? 'medium'
     );
     hud.setVisible(true);
     bottomHud.setVisible(true);
@@ -333,7 +335,12 @@ function startBattingPrepCountdown() {
       clearInterval(prepTimer);
       prepTimer = null;
       prepCountdown = 0;
-      bowlingEngine.triggerCPUDelivery(gameState.currentBowler, gameState.liveBowlingStats);
+      bowlingEngine.triggerCPUDelivery(
+        gameState.currentBowler,
+        gameState.liveBowlingStats,
+        gameState.difficulty,
+        gameState.currentBatsman
+      );
     }
   }, 1000);
 }
@@ -345,7 +352,12 @@ function skipBattingPrep() {
   }
   prepCountdown = 0;
   toast.show('⚡ BOWLER RUNNING IN!', 'Watch the release!', 900);
-  bowlingEngine.triggerCPUDelivery(gameState.currentBowler, gameState.liveBowlingStats);
+  bowlingEngine.triggerCPUDelivery(
+    gameState.currentBowler,
+    gameState.liveBowlingStats,
+    gameState.difficulty,
+    gameState.currentBatsman
+  );
 }
 
 // 11. Handle Match Outcomes (Runs, Wicket, Extras, Dots)
@@ -833,7 +845,12 @@ function animate() {
 
       // CPU Batting AI Reaction
       if (!gameState.battingTeam.isUser) {
-        battingEngine.updateCPUBatting(dt, gameState.currentBatsman, gameState.liveBattingStats);
+        battingEngine.updateCPUBatting(
+          dt,
+          gameState.currentBatsman,
+          gameState.liveBattingStats,
+          gameState.difficulty
+        );
       }
 
       // Check Defensive Block Contact

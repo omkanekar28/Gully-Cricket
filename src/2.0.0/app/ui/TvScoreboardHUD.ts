@@ -88,10 +88,19 @@ export class TvScoreboardHUD {
         ? `<span style="color:#f59e0b; margin-left:8px;">• TARGET: ${gameState.targetScore} (Need ${Math.max(0, gameState.targetScore - runs)})</span>`
         : ``;
 
+    const diffColor =
+      gameState.difficulty === 'hard'
+        ? '#ef4444'
+        : gameState.difficulty === 'easy'
+        ? '#22c55e'
+        : '#f59e0b';
+    const diffLabel = gameState.difficulty ? gameState.difficulty.toUpperCase() : 'MED';
+
     this.container.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:6px;">
-        <div style="font-weight:900; font-size:15px; color:#f59e0b; letter-spacing:0.04em;">
-          🏏 BOCA DE VACA ARENA • INN ${gameState.currentInnings}/2 ${targetStr}
+        <div style="font-weight:900; font-size:15px; color:#f59e0b; letter-spacing:0.04em; display:flex; align-items:center; gap:8px;">
+          <span>🏏 BOCA DE VACA ARENA • INN ${gameState.currentInnings}/2 ${targetStr}</span>
+          <span style="background:${diffColor}; color:#0f172a; font-size:10px; font-weight:900; padding:2px 7px; border-radius:6px; letter-spacing:0.04em;">${diffLabel} AI</span>
         </div>
         <div style="background:rgba(30,41,59,0.9); padding:4px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.1); font-weight:800; font-size:14px;">
           <span style="color:#38bdf8;">${batting.name}:</span>

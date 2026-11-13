@@ -4,7 +4,7 @@ import { Human } from '../entities/Human';
 import { PitchMarkerManager, BowlType } from './PitchMarker';
 import { BowlingMeter } from './BowlingMeter';
 import { Player } from '../data/players';
-import { LiveBowlingStats } from '../data/matchConfig';
+import { LiveBowlingStats, AIDifficulty } from '../data/matchConfig';
 import { launchUnderarmDelivery } from '../physics/Trajectory';
 import { setUnderarmBowlPose } from '../entities/AnimationSystem';
 
@@ -165,41 +165,92 @@ export class BowlingEngine {
 
   /**
    * Automated Delivery for CPU Bowlers
+   * Smarter bowling AI: adapts length (yorkers, good length, back of length),
+   * line (corridor of uncertainty, targeting stumps, spinning into wickets),
+   * delivery variations (pace skidders, loopy floaters, sharp spin),
+   * and scales with selected difficulty.
    */
-  triggerCPUDelivery(bowlerData: Player | null, liveStats: LiveBowlingStats) {
+  triggerCPUDelivery(
+    bowlerData: Player | null,
+    liveStats: LiveBowlingStats,
+    difficulty: AIDifficulty = 'medium',
+    batsmanData?: Player | null
+  ) {
     if (this.state !== 'IDLE') return;
 
     const conf = bowlerData?.confidence || 6;
     const confNorm = conf / 10;
     const fatigue = liveStats.fatigue / 100;
+    const isBatterLefty = batsmanData?.hand === 'left';
 
-    // Confident bowlers bowl spin or fast flat balls
+    // 1. Delivery Type Selection based on difficulty & bowler profile
     let deliveryType: BowlType = 'flat';
-    const spinChance = 0.25 + confNorm * 0.4;
+    let spinProb = 0.3;
+    let floaterProb = 0.15;
 
-    if (liveStats.fatigue < 80 && Math.random() < spinChance) {
+    if (difficulty === 'hard') {
+      spinProb = 0.45;
+      floaterProb = 0.15;
+    } else if (difficulty === 'medium') {
+      spinProb = 0.32;
+      floaterProb = 0.15;
+    } else {
+      spinProb = 0.18;
+      floaterProb = 0.10;
+    }
+
+    const typeRoll = Math.random();
+    if (liveStats.fatigue < 85 && typeRoll < spinProb) {
       deliveryType = Math.random() < 0.5 ? 'legspin' : 'offspin';
-    } else if (Math.random() < Math.max(0.04, 0.2 * (1 - confNorm))) {
-      deliveryType = 'lofted';
+    } else if (typeRoll < spinProb + floaterProb) {
+      deliveryType = 'lofted'; // Change-of-pace floater
     } else {
       deliveryType = 'flat';
     }
 
     this.setBowlType(deliveryType);
 
-    // Speed multiplier
-    let speedMult = 1.0;
-    if (deliveryType === 'flat') {
-      speedMult = THREE.MathUtils.lerp(0.98, 1.25, confNorm);
-    } else if (deliveryType === 'legspin' || deliveryType === 'offspin') {
-      speedMult = THREE.MathUtils.lerp(0.96, 1.18, confNorm);
+    // 2. Length Selection (targetZ) based on difficulty
+    let lengthMode: 'yorker' | 'good' | 'short' = 'good';
+    const lengthRoll = Math.random();
+
+    if (difficulty === 'hard') {
+      if (lengthRoll < 0.35) lengthMode = 'yorker';
+      else if (lengthRoll < 0.82) lengthMode = 'good';
+      else lengthMode = 'short';
+    } else if (difficulty === 'medium') {
+      if (lengthRoll < 0.22) lengthMode = 'yorker';
+      else if (lengthRoll < 0.85) lengthMode = 'good';
+      else lengthMode = 'short';
     } else {
-      speedMult = 0.9;
+      if (lengthRoll < 0.08) lengthMode = 'yorker';
+      else if (lengthRoll < 0.90) lengthMode = 'good';
+      else lengthMode = 'short';
     }
 
-    if (conf >= 8 && Math.random() < 0.4) {
-      const desc = deliveryType === 'flat' ? 'high-speed thunderbolt' : `sharp ${deliveryType}`;
-      this.callbacks.onToast?.('⚡ CONFIDENT BOWLER', `${bowlerData?.name} dials up a ${desc}!`, 1200);
+    // 3. Speed Multiplier
+    let speedMult = 1.0;
+    if (deliveryType === 'flat') {
+      if (lengthMode === 'yorker') {
+        speedMult = difficulty === 'hard' ? 1.22 + confNorm * 0.10 : 1.10 + confNorm * 0.08;
+      } else {
+        speedMult = THREE.MathUtils.lerp(0.95, 1.24, confNorm);
+      }
+    } else if (deliveryType === 'legspin' || deliveryType === 'offspin') {
+      speedMult = THREE.MathUtils.lerp(0.96, 1.16, confNorm);
+    } else {
+      speedMult = 0.82; // Deceptive slow floater
+    }
+
+    // Announce tactical deliveries on Medium and Hard
+    if (difficulty !== 'easy' && Math.random() < 0.35) {
+      if (lengthMode === 'yorker') {
+        this.callbacks.onToast?.('⚡ TOE-CRUSHER YORKER!', `${bowlerData?.name || 'Bowler'} fires a lightning delivery at the base of the stumps!`, 1200);
+      } else if (deliveryType === 'legspin' || deliveryType === 'offspin') {
+        this.callbacks.onToast?.('🌀 WICKED SPIN & DRIFT!', `${bowlerData?.name || 'Bowler'} dials up a sharp turning ${deliveryType}!`, 1200);
+      } else if (deliveryType === 'lofted') {
+        this.callbacks.onToast?.('🎭 DECEPTIVE FLOATER!', `${bowlerData?.name || 'Bowler'} rolls fingers across the seam — watch the pace!`, 1200);
+      }
     }
 
     this.setState('DELIVERING');
@@ -219,27 +270,36 @@ export class BowlingEngine {
         if (this.state === 'DELIVERING') {
           this.setState('BOWLING');
 
-          // Target selection
-          let targetX = 0;
+          // Target Z calculation
           let targetZ = 6.8;
-
-          if (deliveryType === 'flat') {
-            targetZ = THREE.MathUtils.lerp(6.6, 7.8, confNorm) + (Math.random() * 1.0 - 0.5);
-            targetX = (Math.random() * 0.3 - 0.15) * (1.2 - confNorm * 0.5);
-          } else if (deliveryType === 'legspin') {
-            targetZ = 6.8 + (Math.random() * 1.2 - 0.6);
-            targetX = -0.45 + (Math.random() * 0.25 - 0.12);
-          } else if (deliveryType === 'offspin') {
-            targetZ = 6.8 + (Math.random() * 1.2 - 0.6);
-            targetX = 0.45 + (Math.random() * 0.25 - 0.12);
+          if (lengthMode === 'yorker') {
+            targetZ = 8.8 + Math.random() * 0.6;
+          } else if (lengthMode === 'short') {
+            targetZ = 5.2 + Math.random() * 0.8;
           } else {
-            targetZ = 6.5 + (Math.random() * 1.4 - 0.7);
-            targetX = Math.random() * 0.4 - 0.2;
+            targetZ = 6.8 + (Math.random() * 1.0 - 0.5);
           }
 
-          if (Math.random() < fatigue * 0.45) {
-            targetX = Math.random() * 0.4 - 0.2;
+          // Target X calculation
+          let targetX = 0;
+          if (deliveryType === 'legspin') {
+            targetX = difficulty === 'hard' ? -0.42 + (Math.random() * 0.16 - 0.08) : -0.35 + (Math.random() * 0.3 - 0.15);
+          } else if (deliveryType === 'offspin') {
+            targetX = difficulty === 'hard' ? 0.42 + (Math.random() * 0.16 - 0.08) : 0.35 + (Math.random() * 0.3 - 0.15);
+          } else if (lengthMode === 'yorker') {
+            targetX = Math.random() * 0.16 - 0.08;
+          } else {
+            const offCorridor = isBatterLefty ? 0.32 : -0.32;
+            const variance = difficulty === 'hard' ? 0.12 : 0.25;
+            targetX = offCorridor + (Math.random() * variance * 2 - variance);
           }
+
+          // Fatigue error
+          if (Math.random() < fatigue * 0.4) {
+            targetX += (Math.random() * 0.3 - 0.15);
+          }
+
+          targetX = THREE.MathUtils.clamp(targetX, -1.2, 1.2);
 
           this.pitchMarker.setAimPosition(targetX, targetZ);
 

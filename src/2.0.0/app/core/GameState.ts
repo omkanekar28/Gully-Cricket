@@ -1,5 +1,5 @@
 import { Player, PLAYERS } from '../data/players';
-import { Scorecard, LiveBattingStats, LiveBowlingStats } from '../data/matchConfig';
+import { Scorecard, LiveBattingStats, LiveBowlingStats, AIDifficulty } from '../data/matchConfig';
 
 export interface MatchTeam {
   name: string;
@@ -45,6 +45,7 @@ export class GameState {
 
   isMatchFinished = false;
   trialBallEnabled = true;
+  difficulty: AIDifficulty = 'medium';
 
   constructor() {
     this.initDefaultMatch();
@@ -90,11 +91,13 @@ export class GameState {
     overs = 2,
     userBattingFirst = true,
     trialBallEnabled = true,
+    difficulty: AIDifficulty = 'medium',
     teamAName?: string,
     teamBName?: string
   ) {
     this.overs = overs;
     this.trialBallEnabled = trialBallEnabled;
+    this.difficulty = difficulty;
     const nameA = teamAName || `${squadA[0].name}'s XI`;
     const nameB = teamBName || `${squadB[0].name}'s XI`;
 
