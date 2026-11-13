@@ -27,7 +27,7 @@ export class BattingEngine {
   isSwinging = false;
   hasConnected = false;
   swingTimer = 0;
-  swingDuration = 0.54; // EA Sports Cricket 07 stroke timing
+  swingDuration = 0.54; // Batting stroke timing
   idleTimer = 0;
   currentShotDir: ShotDirection = 'straight_drive';
   selectedShotPower = 70;

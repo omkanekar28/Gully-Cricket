@@ -155,7 +155,7 @@ export class TitleScreen {
           <span class="title-pill">🚗 Parked Cars & Alarms</span>
           <span class="title-pill">👥 Rock Spectators</span>
           <span class="title-pill">⚡ 12-Joint Stick Figures</span>
-          <span class="title-pill">🎮 EA Cricket 07 Animations</span>
+          <span class="title-pill">🎮 Signature Batting Strokes</span>
         </div>
       </div>
 
@@ -210,3 +210,4 @@ export class TitleScreen {
     this.container.style.display = 'none';
   }
 }
+

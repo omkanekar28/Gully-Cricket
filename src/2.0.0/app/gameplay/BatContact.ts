@@ -71,7 +71,7 @@ export function executeBatContact(
     };
   }
 
-  // Cricket 07 Timing Meter Evaluation
+  // Timing Meter Evaluation
   let timingMultiplier = 1.0;
   let timingLabel = 'Clean contact';
   if (progress >= 0.32 && progress <= 0.54) {

@@ -109,7 +109,7 @@ gully-cricket/
 ### Step 4: Human Rig & Animation System ✅ (COMPLETED)
 - [x] Port batting stances (righty/lefty) with forward defensive push in `AnimationSystem.ts`.
 - [x] Port underarm bowling delivery action and directional swing arcs (cover drive, on-drive, late cut, fine leg glance, straight drive).
-- [x] **EA Sports Cricket 07 Batting Animation Overhaul**:
+- [x] **Realistic Batting Animation Overhaul**:
   - [x] Added rhythmic stance idle bat-tap animation (`applyIdleBatTap`) between deliveries.
   - [x] Engineered 4-phase kinematic animation system: Backlift & Stride (0.00-0.22) -> Impact Acceleration (0.22-0.44) -> Flourish Follow-Through (0.44-0.74) -> Signature Pose Hold (0.74-0.86) -> Return (0.86-1.00).
   - [x] High-elbow Cover Drive with front-foot lunge and over-the-shoulder follow-through finish.
@@ -119,7 +119,7 @@ gully-cricket/
   - [x] Soft wrist Leg Glance deflecting fine off the hip.
   - [x] Solid Rahul Dravid / Sachin Tendulkar Forward Defense with dead bat pressed against front pad.
   - [x] Full left-hand and right-hand skeletal mirroring and dynamic pelvis stride/crouch offsets.
-  - [x] Integrated Cricket 07 timing meter evaluation (Perfect Sweet Spot vs Early vs Late).
+  - [x] Integrated timing meter evaluation (Perfect Sweet Spot vs Early vs Late).
 - [x] Port celebrations & emote reactions (Bhangra victory dance, bat-breaking frustration, fielder tantrums, catch badges).
 - [x] Port 3D pitch-drop aiming marker with spin-break arrows (`PitchMarker.ts`) and contracting batting timing ring.
 - [x] Port oscillating speed & timing needle slider (`BowlingMeter.ts`) with sweet-spot evaluation.

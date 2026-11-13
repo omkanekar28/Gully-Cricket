@@ -115,7 +115,7 @@ function applyIdleBatTap(p: Pose, time: number, hand: 'left' | 'right' = 'right'
   const raw = createPoseObj();
   rightyStancePose(raw);
 
-  // 1.3-second rhythmic bat-tap cycle (classic Cricket 07 stance habit)
+  // 1.3-second rhythmic bat-tap cycle (classic stance habit)
   const cycle = (time % 1.3) / 1.3;
   let tapLift = 0;
   if (cycle > 0.38 && cycle < 0.62) {
@@ -164,7 +164,7 @@ function rightyDefensivePose(p: Pose) {
   p.pelvisOffset = [0.20, -0.09, 0];
 }
 
-// EA Sports Cricket 07 Animation Easing Curves
+// Batting Animation Easing Curves
 function smoothstep(min: number, max: number, value: number): number {
   const x = Math.max(0, Math.min(1, (value - min) / (max - min)));
   return x * x * (3 - 2 * x);
@@ -194,12 +194,12 @@ function lerpPose(dst: Pose, from: Pose, to: Pose, t: number) {
 }
 
 /**
- * Authentic EA Sports Cricket 07 Batting Stroke Keyframing System:
+ * Authentic Batting Stroke Keyframing System:
  * 4 Distinct Phases:
  * Phase 1 (0.00 -> 0.22): High backlift & weight shift / stride preparation
  * Phase 2 (0.22 -> 0.44): Powerful downswing & textbook impact frame
  * Phase 3 (0.44 -> 0.74): Flowing follow-through flourish
- * Phase 4A (0.74 -> 0.86): THE POSE HOLD (Cricket 07 signature stroke hold)
+ * Phase 4A (0.74 -> 0.86): THE POSE HOLD (Signature stroke hold)
  * Phase 4B (0.86 -> 1.00): Smooth, poised return to batting stance
  */
 function applyDirectionalSwingPose(
@@ -224,7 +224,7 @@ function applyDirectionalSwingPose(
 
   if (dir === 'diagonal_off') {
     // ==========================================
-    // 1. CLASSIC CRICKET 07 COVER DRIVE
+    // 1. CLASSIC COVER DRIVE
     // ==========================================
     // Backlift: High bat cocked behind right ear, front foot lifts
     backliftP.rSh[0] = 1.38; backliftP.rSh[1] = 0.05; backliftP.rSh[2] = 0.28;
@@ -261,7 +261,7 @@ function applyDirectionalSwingPose(
 
   } else if (dir === 'straight_drive') {
     // ==========================================
-    // 2. CLASSIC CRICKET 07 STRAIGHT DRIVE
+    // 2. CLASSIC STRAIGHT DRIVE
     // ==========================================
     // Backlift: Plumb vertical backlift right above stumps
     backliftP.rSh[0] = 1.45; backliftP.rSh[1] = 0.0; backliftP.rSh[2] = -0.10;
@@ -298,7 +298,7 @@ function applyDirectionalSwingPose(
 
   } else if (dir === 'diagonal_leg') {
     // ==========================================
-    // 3. CLASSIC CRICKET 07 ON-DRIVE / FLICK
+    // 3. CLASSIC ON-DRIVE / FLICK
     // ==========================================
     // Backlift: Cocked towards slip/gully
     backliftP.rSh[0] = 1.40; backliftP.rSh[1] = 0.15; backliftP.rSh[2] = -0.25;
@@ -335,7 +335,7 @@ function applyDirectionalSwingPose(
 
   } else if (dir === 'side_touch_off') {
     // ==========================================
-    // 4. CLASSIC CRICKET 07 BACK-FOOT SQUARE CUT
+    // 4. CLASSIC BACK-FOOT SQUARE CUT
     // ==========================================
     // Backlift: Rocks back and across onto back foot! Horizontal bat high near ear
     backliftP.rSh[0] = 1.15; backliftP.rSh[1] = 0.15; backliftP.rSh[2] = 0.65;
@@ -372,7 +372,7 @@ function applyDirectionalSwingPose(
 
   } else if (dir === 'side_touch_leg') {
     // ==========================================
-    // 5. CLASSIC CRICKET 07 LEG GLANCE / FLICK
+    // 5. CLASSIC LEG GLANCE / FLICK
     // ==========================================
     // Backlift: Balanced stance, bat lifted lightly in front of pads
     backliftP.rSh[0] = 0.85; backliftP.rSh[1] = 0.10; backliftP.rSh[2] = -0.25;
@@ -456,7 +456,7 @@ function applyDirectionalSwingPose(
     const t = easeOutCubic((u - 0.44) / 0.30);
     lerpPose(raw, impactP, flourishP, t);
   } else if (u < 0.86) {
-    // Phase 4A: THE POSE HOLD! Savoring the Cricket 07 stroke
+    // Phase 4A: THE POSE HOLD! Savoring the stroke
     for (const n of JOINTS) {
       raw[n][0] = flourishP[n][0];
       raw[n][1] = flourishP[n][1];
