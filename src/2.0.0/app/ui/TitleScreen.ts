@@ -1,5 +1,6 @@
 export interface TitleScreenCallbacks {
   onStart?: () => void;
+  onToggleNight?: () => void;
 }
 
 export class TitleScreen {
@@ -155,7 +156,9 @@ export class TitleScreen {
           <span class="title-pill">🚗 Parked Cars & Alarms</span>
           <span class="title-pill">👥 Rock Spectators</span>
           <span class="title-pill">⚡ 12-Joint Stick Figures</span>
-          <span class="title-pill">🎮 Signature Batting Strokes</span>
+          <button id="btn-title-night-toggle" class="title-pill" style="cursor: pointer; background: rgba(245, 158, 11, 0.25); border: 1px solid #f59e0b; color: #fef08a; display: inline-flex; align-items: center; gap: 4px; pointer-events: auto;">
+            🌙 Night Mode [N]
+          </button>
         </div>
       </div>
 
@@ -172,6 +175,13 @@ export class TitleScreen {
   }
 
   private wireEvents() {
+    // Night Mode Toggle Pill
+    const nightBtn = this.container.querySelector('#btn-title-night-toggle');
+    nightBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onToggleNight?.();
+    });
+
     // Click anywhere on the title screen
     this.container.addEventListener('click', () => {
       if (this.isActive) {
@@ -179,14 +189,28 @@ export class TitleScreen {
       }
     });
 
-    // Keydown for Enter or Space
+    // Keydown for Enter or Space or N for Night Mode
     window.addEventListener('keydown', (e) => {
       if (!this.isActive) return;
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        this.callbacks.onToggleNight?.();
+        return;
+      }
       if (e.code === 'Enter' || e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault();
         this.dismiss();
       }
     });
+  }
+
+  updateNightButton(isNight: boolean) {
+    const nightBtn = this.container.querySelector('#btn-title-night-toggle');
+    if (nightBtn) {
+      nightBtn.innerHTML = isNight
+        ? '☀️ Day Mode [N]'
+        : '🌙 Night Mode [N]';
+    }
   }
 
   dismiss() {

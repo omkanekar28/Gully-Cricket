@@ -6,6 +6,7 @@ export interface TvScoreboardHUDCallbacks {
   onToggleVehicles?: () => void;
   onToggleCrowd?: () => void;
   onToggleSound?: () => void;
+  onToggleNight?: () => void;
   onOpenDraft?: () => void;
 }
 
@@ -137,6 +138,9 @@ export class TvScoreboardHUD {
         <button id="btn-hud-sound" style="background:rgba(30,41,59,0.9); color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:6px; cursor:pointer; font-family:inherit;">
           ${isMuted ? '🔇' : '🔊'} [M] Sound (${isMuted ? 'OFF' : 'ON'})
         </button>
+        <button id="btn-hud-night" style="background:rgba(30,41,59,0.9); color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:6px; cursor:pointer; font-family:inherit;">
+          ${world.isNightMode ? '🌙' : '☀️'} [N] Lighting (${world.isNightMode ? 'NIGHT' : 'DAY'})
+        </button>
         <button id="btn-hud-draft" style="background:linear-gradient(135deg, rgba(245,158,11,0.25), rgba(217,119,6,0.25)); color:#f59e0b; border:1px solid #f59e0b; padding:2px 10px; border-radius:6px; cursor:pointer; font-weight:800; font-family:inherit;">
           ⚔️ [R] Roster Draft
         </button>
@@ -159,6 +163,10 @@ export class TvScoreboardHUD {
     this.container.querySelector('#btn-hud-sound')?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.callbacks.onToggleSound?.();
+    });
+    this.container.querySelector('#btn-hud-night')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onToggleNight?.();
     });
     this.container.querySelector('#btn-hud-draft')?.addEventListener('click', (e) => {
       e.stopPropagation();

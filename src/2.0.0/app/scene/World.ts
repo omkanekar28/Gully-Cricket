@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CameraController } from './CameraController';
 import { BocaDeVacaMonument, Environment, VehiclesManager, AudienceManager, createStumps } from './arena';
 import { COURT } from '../data/courtConfig';
+import { NightModeManager } from './NightMode';
 
 export class World {
   scene: THREE.Scene;
@@ -11,9 +12,14 @@ export class World {
   env: Environment;
   vehicles: VehiclesManager;
   audience: AudienceManager;
+  nightMode: NightModeManager;
   batStumps: THREE.Group;
   bowlStumps: THREE.Group;
   clock: THREE.Clock;
+
+  get isNightMode(): boolean {
+    return this.nightMode.isNight;
+  }
 
   constructor(container: HTMLElement) {
     // 1. Renderer Setup
@@ -71,7 +77,18 @@ export class World {
     this.bowlStumps = createStumps(COURT.stumpsBowlZ);
     this.scene.add(this.bowlStumps);
 
+    // 7. Night Mode Manager (Celestial Moon, Twinkling Stars, 4 Gully Floodlights, Building Lights)
+    this.nightMode = new NightModeManager(this.scene, sun, hemiLight);
+
     this.clock = new THREE.Clock();
+  }
+
+  setNightMode(isNight: boolean) {
+    this.nightMode.setNightMode(isNight);
+  }
+
+  toggleNightMode(): boolean {
+    return this.nightMode.toggleNightMode();
   }
 
   update(dt: number) {
@@ -82,6 +99,9 @@ export class World {
 
     // Update palm trees gentle breeze sway
     this.env.update(elapsed);
+
+    // Update night lights & star twinkling
+    this.nightMode.update(dt);
 
     // Update vehicle hazard lights if alarm triggered
     this.vehicles.update(dt);

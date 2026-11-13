@@ -11,6 +11,7 @@ export interface DraftScreenCallbacks {
     userToss: 'bat' | 'bowl';
     trialBallEnabled?: boolean;
     difficulty?: AIDifficulty;
+    isNightMode?: boolean;
   }) => void;
   onToast?: (title: string, desc: string, duration?: number) => void;
   onLockIn?: () => void;
@@ -30,6 +31,7 @@ export class DraftScreen {
   userToss: 'bat' | 'bowl' = 'bat';
   trialBallEnabled = true;
   difficulty: AIDifficulty = 'medium';
+  isNightMode = false;
 
   highlightedIndex = 0;
   isLockingIn = false;
@@ -337,7 +339,7 @@ export class DraftScreen {
         <div class="draft-header">
           <div>
             <h2 style="font-size: 18px; color: #f59e0b; margin: 0; font-weight: 900; letter-spacing: 0.05em;">
-              ⚔️ MORTAL KOMBAT ROSTER DRAFT
+              ⚔️ ROSTER DRAFT
             </h2>
             <div id="draft-turn-label" style="font-size: 12px; color: #94a3b8; font-weight: 800; margin-top: 2px;">
               Your Turn to Pick
@@ -518,6 +520,7 @@ export class DraftScreen {
     userToss: 'bat' | 'bowl';
     trialBallEnabled?: boolean;
     difficulty?: AIDifficulty;
+    isNightMode?: boolean;
   }) {
     this.overs = settings.overs;
     this.teamSize = settings.teamSize;
@@ -527,6 +530,9 @@ export class DraftScreen {
     }
     if (settings.difficulty !== undefined) {
       this.difficulty = settings.difficulty;
+    }
+    if (settings.isNightMode !== undefined) {
+      this.isNightMode = settings.isNightMode;
     }
     this.open();
   }
@@ -962,6 +968,7 @@ export class DraftScreen {
       userToss: this.userToss,
       trialBallEnabled: this.trialBallEnabled,
       difficulty: this.difficulty,
+      isNightMode: this.isNightMode,
     });
   }
 

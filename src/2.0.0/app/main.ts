@@ -85,18 +85,33 @@ const titleScreen = new TitleScreen({
     soundManager.playClick();
     setupScreen.open();
   },
+  onToggleNight: () => {
+    const isNight = world.toggleNightMode();
+    titleScreen.updateNightButton(isNight);
+    toast.show(
+      isNight ? '🌙 NIGHT MATCH (FLOODLIGHTS)' : '☀️ DAY MATCH (SUNLIGHT)',
+      isNight ? 'Boca De Vaca under 4 halogen floodlights & starry sky!' : 'Bright Goan tropical sunshine & blue skies!',
+      1500
+    );
+    soundManager.playClick();
+  },
 });
 
 const setupScreen = new SetupScreen({
   onProceedToDraft: (settings) => {
     soundManager.init();
     soundManager.playClick();
+    if (settings.isNightMode !== undefined) {
+      world.setNightMode(settings.isNightMode);
+      titleScreen.updateNightButton(settings.isNightMode);
+    }
     draftScreen.openWithSettings({
       overs: settings.overs,
       teamSize: settings.teamSize,
       userToss: settings.toss,
       trialBallEnabled: settings.trialBallEnabled,
       difficulty: settings.difficulty,
+      isNightMode: settings.isNightMode,
     });
   },
 });
@@ -108,6 +123,10 @@ const draftScreen = new DraftScreen({
   },
   onStartMatch: (settings) => {
     soundManager.playClick();
+    if (settings.isNightMode !== undefined) {
+      world.setNightMode(settings.isNightMode);
+      titleScreen.updateNightButton(settings.isNightMode);
+    }
     gameState.startDraftedMatch(
       settings.teamA,
       settings.teamB,
@@ -155,6 +174,17 @@ const hud = new TvScoreboardHUD({
       muted ? '🔇 AUDIO MUTED' : '🔊 AUDIO ON',
       muted ? 'Press [M] to unmute audio' : 'Web Audio synthesis active',
       1200
+    );
+  },
+  onToggleNight: () => {
+    const isNight = world.toggleNightMode();
+    titleScreen.updateNightButton(isNight);
+    soundManager.playClick();
+    updateHudUI();
+    toast.show(
+      isNight ? '🌙 NIGHT MATCH (FLOODLIGHTS)' : '☀️ DAY MATCH (SUNLIGHT)',
+      isNight ? 'Boca De Vaca under 4 halogen floodlights & starry sky!' : 'Bright Goan tropical sunshine & blue skies!',
+      1500
     );
   },
   onOpenDraft: () => {
@@ -572,6 +602,20 @@ window.addEventListener('keydown', (e) => {
       isVis ? '👥 AUDIENCE: ON' : '👥 AUDIENCE: OFF',
       isVis ? 'Rock crowd is watching from the side!' : 'Audience hidden',
       1200
+    );
+    return;
+  }
+
+  // 5. Night Mode Toggle [N]
+  if (e.key === 'n' || e.key === 'N') {
+    const isNight = world.toggleNightMode();
+    titleScreen.updateNightButton(isNight);
+    soundManager.playClick();
+    updateHudUI();
+    toast.show(
+      isNight ? '🌙 NIGHT MATCH (FLOODLIGHTS)' : '☀️ DAY MATCH (SUNLIGHT)',
+      isNight ? 'Boca De Vaca under 4 halogen floodlights & starry sky!' : 'Bright Goan tropical sunshine & blue skies!',
+      1500
     );
     return;
   }

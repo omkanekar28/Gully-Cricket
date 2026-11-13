@@ -6,6 +6,7 @@ export interface SetupScreenSettings {
   teamSize: number;
   trialBallEnabled: boolean;
   difficulty: AIDifficulty;
+  isNightMode?: boolean;
 }
 
 export interface SetupScreenCallbacks {
@@ -22,6 +23,7 @@ export class SetupScreen {
   teamSize = 3;
   trialBallEnabled = true;
   difficulty: AIDifficulty = 'medium';
+  isNightMode = false;
   isActive = false;
 
   constructor(callbacks: SetupScreenCallbacks = {}) {
@@ -264,7 +266,21 @@ export class SetupScreen {
           </div>
         </div>
 
-        <!-- 5. House Rules -->
+        <!-- 5. Match Lighting / Time of Day -->
+        <div class="setup-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <h3>5. Match Lighting / Time of Day</h3>
+            <span id="setup-lighting-desc" style="font-size: 11px; color: #94a3b8; font-weight: 600;">
+              ${this.isNightMode ? '🌙 Night Match • 4 Halogen floodlights & starry sky' : '☀️ Day Match • Bright Goan tropical sunshine'}
+            </span>
+          </div>
+          <div class="setup-btn-grid" id="setup-lighting-buttons">
+            <button class="setup-opt-btn ${!this.isNightMode ? 'active' : ''}" data-light="day">☀️ Day Match</button>
+            <button class="setup-opt-btn ${this.isNightMode ? 'active' : ''}" data-light="night">🌙 Night Match (Floodlights)</button>
+          </div>
+        </div>
+
+        <!-- 6. House Rules -->
         <div class="setup-card">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -441,6 +457,22 @@ export class SetupScreen {
       });
     });
 
+    // Match Lighting Buttons
+    const lightDesc = this.container.querySelector('#setup-lighting-desc') as HTMLElement;
+    this.container.querySelectorAll('[data-light]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.isNightMode = (btn as HTMLElement).dataset.light === 'night';
+        this.container.querySelectorAll('[data-light]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (lightDesc) {
+          lightDesc.textContent = this.isNightMode
+            ? '🌙 Night Match • 4 Halogen floodlights & starry sky'
+            : '☀️ Day Match • Bright Goan tropical sunshine';
+        }
+      });
+    });
+
     // Trial Ball Toggle
     const trialBtn = this.container.querySelector('#btn-trial-toggle') as HTMLButtonElement;
     trialBtn?.addEventListener('click', (e) => {
@@ -460,6 +492,7 @@ export class SetupScreen {
         teamSize: this.teamSize,
         trialBallEnabled: this.trialBallEnabled,
         difficulty: this.difficulty,
+        isNightMode: this.isNightMode,
       });
     });
   }
