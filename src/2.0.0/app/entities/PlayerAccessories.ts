@@ -342,13 +342,6 @@ function attachBelt(pelvis: THREE.Group, human: Human, buckleMat = metalSilverMa
   addMesh(g, new THREE.BoxGeometry(0.034, 0.024, 0.016), darkMat, 0, 0, 0.143);
 }
 
-function attachBelly(spine: THREE.Group, human: Human, shirtMat: THREE.Material) {
-  const g = trackGrp(human, spine, 0, 0, 0);
-  // Bulging belly stretching t-shirt forward
-  const bellyMesh = addMesh(g, new THREE.SphereGeometry(0.18, 12, 10), shirtMat, 0, 0.18, 0.12);
-  bellyMesh.scale.set(1.24, 0.95, 0.85);
-}
-
 function attachCrocs(kneeGrp: THREE.Group, human: Human, crocMat: THREE.Material, strapMat = darkMat) {
   const g = trackGrp(human, kneeGrp, 0, -0.44, 0.04);
   // Croc clog shape
@@ -403,20 +396,17 @@ export function applyAmrit(human: Human) {
   attachPoloCollar(sp, human, 0xf59e0b);
 }
 
-/** 2. DARREN — Power Enforcer / Titan (Stout powerhouse, big belly, short buzz crop, full beard, beige crocs) */
+/** 2. DARREN — Power Enforcer (Solid build, a lil wide, short buzz crop, full beard, beige crocs) */
 export function applyDarren(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
   const hairMat = human.hairMat || darkMat;
 
-  // Heavy, broad frame: thicken shoulders, biceps, hips
-  human.j.lSh.scale.set(1.36, 0.95, 1.36);
-  human.j.rSh.scale.set(1.36, 0.95, 1.36);
-  human.j.lHip.scale.set(1.38, 0.92, 1.38);
-  human.j.rHip.scale.set(1.38, 0.92, 1.38);
-
-  // 3D Curved Belly stretching tan t-shirt forward
-  attachBelly(sp, human, human.shirtMat);
+  // Solid, slightly wide athletic frame
+  human.j.lSh.scale.set(1.15, 1.0, 1.12);
+  human.j.rSh.scale.set(1.15, 1.0, 1.12);
+  human.j.lHip.scale.set(1.12, 1.0, 1.10);
+  human.j.rHip.scale.set(1.12, 1.0, 1.10);
 
   attachFaceFeatures(hd, human, human.skinMat);
 
