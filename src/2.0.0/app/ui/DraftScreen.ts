@@ -49,8 +49,8 @@ export class DraftScreen {
     duration: number;
     onDone: () => void;
   } | null = null;
-  private cameraTargetY = 1.65;
-  private currentCamY = 1.65;
+  private cameraTargetY = 0.98;
+  private currentCamY = 0.98;
 
   constructor(callbacks: DraftScreenCallbacks = {}) {
     this.callbacks = callbacks;
@@ -582,17 +582,10 @@ export class DraftScreen {
     }
   }
 
-  private getPlayerHeadY(p?: Player | null): number {
-    if (!p) return 1.65;
+  private getPlayerCameraTargetY(p?: Player | null): number {
+    if (!p) return 0.98;
     const hs = p.heightScale !== undefined ? p.heightScale : 1.0;
-    const baseScale = 0.95 * hs;
-    let headY = 1.74 * baseScale;
-    if (p.name === 'Maverick') {
-      headY += 0.08; // Puffy afro volume offset
-    } else if (p.name === 'Nihal') {
-      headY += 0.04; // Pompadour quiff volume offset
-    }
-    return headY;
+    return 0.98 * hs;
   }
 
   private init3D() {
@@ -606,10 +599,10 @@ export class DraftScreen {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, 150 / 170, 0.1, 50);
     const initialPlayer = PLAYERS[0];
-    const initialY = this.getPlayerHeadY(initialPlayer);
+    const initialY = this.getPlayerCameraTargetY(initialPlayer);
     this.cameraTargetY = initialY;
     this.currentCamY = initialY;
-    this.camera.position.set(0, initialY, 2.5);
+    this.camera.position.set(0, initialY + 0.06, 2.85);
     this.camera.lookAt(0, initialY, 0);
 
     const amb = new THREE.AmbientLight(0xffffff, 0.95);
@@ -620,6 +613,9 @@ export class DraftScreen {
     const rim = new THREE.DirectionalLight(0x38bdf8, 0.75);
     rim.position.set(-2, 2, -2);
     this.scene.add(rim);
+    const frontFill = new THREE.DirectionalLight(0xffffff, 0.55);
+    frontFill.position.set(0, 1.2, 3);
+    this.scene.add(frontFill);
 
     // Glowing Circular Pedestal
     const ped = new THREE.Mesh(
@@ -765,7 +761,7 @@ export class DraftScreen {
     // Update 3D preview model
     if (this.human) {
       this.human.applyProfile(p);
-      this.cameraTargetY = this.getPlayerHeadY(p);
+      this.cameraTargetY = this.getPlayerCameraTargetY(p);
     }
   }
 
@@ -1101,7 +1097,7 @@ export class DraftScreen {
       } else {
         this.currentCamY = this.cameraTargetY;
       }
-      this.camera.position.set(0, this.currentCamY, 2.5);
+      this.camera.position.set(0, this.currentCamY + 0.06, 2.85);
       this.camera.lookAt(0, this.currentCamY, 0);
     }
 

@@ -20,6 +20,7 @@ const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness
 const slateStrapMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
 const crocsBeigeMat = new THREE.MeshStandardMaterial({ color: 0xd6c7a1, roughness: 0.7 });
 const crocsCyanMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.6 });
+const redAccentMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
 
 // =========================================================================
 // PROCEDURAL CHEST GRAPHIC CANVAS TEXTURES
@@ -425,37 +426,64 @@ export function applyDarren(human: Human) {
   attachCrocs(human.j.rKnee, human, crocsBeigeMat);
 }
 
-/** 3. MAVERICK — Chaos All-Rounder (BIG Afro curls dome, white hoodie cords, full smile, cyan-strap crocs) */
+/** 3. MAVERICK — Chaos All-Rounder (Short curly cropped hair, full beard & mustache, big radiant smile, hoodie cords, cyan-strap crocs) */
 export function applyMaverick(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
   const hairMat = human.hairMat || darkMat;
 
-  // Broad athletic frame
-  human.j.lSh.scale.set(1.22, 0.98, 1.22);
-  human.j.rSh.scale.set(1.22, 0.98, 1.22);
+  // Solid athletic frame
+  human.j.lSh.scale.set(1.10, 1.0, 1.10);
+  human.j.rSh.scale.set(1.10, 1.0, 1.10);
 
+  // Big radiant smile with teeth
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
 
-  // ICONIC PUFFY AFRO DOME: High volume extending significantly outwards and upwards
+  // Wide contagious grin enhancement (prominent white teeth)
+  const fg = trackGrp(human, hd, 0, 0, 0);
+  addMesh(fg, new THREE.BoxGeometry(0.052, 0.014, 0.010), smileTeethMat, 0, 0.038, 0.120);
+
+  // Full, thick, well-groomed beard & mustache matching IRL photo
+  attachMustache(hd, human, hairMat, 0.092, 0.026, 0.024);
+  attachBeard(hd, human, hairMat, true, true, 0.028);
+
+  // AUTHENTIC SHORT CURLY HAIR: Hugs the skull naturally without mushrooming
   const hg = trackGrp(human, hd, 0, 0, 0);
-  const afroCore = addMesh(hg, new THREE.SphereGeometry(0.165, 14, 12), hairMat, 0, 0.145, 0.01);
-  afroCore.scale.set(1.24, 1.15, 1.20);
-  for (let a = 0; a < Math.PI * 2; a += 0.62) {
-    const cx = Math.cos(a) * 0.11;
-    const cz = Math.sin(a) * 0.10;
-    addMesh(hg, new THREE.SphereGeometry(0.048, 6, 6), hairMat, cx, 0.155, cz);
-    addMesh(hg, new THREE.SphereGeometry(0.042, 6, 6), hairMat, cx * 1.15, 0.105, cz * 1.15);
+  // 1. Crown cap conforming to skull curve (head sphere is r=0.12 at y=0.10)
+  addMesh(hg, new THREE.SphereGeometry(0.126, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat, 0, 0.114, -0.012);
+  // 2. Rear volume hugging back of head down to neck
+  addMesh(hg, new THREE.BoxGeometry(0.20, 0.13, 0.08), hairMat, 0, 0.09, -0.076);
+  // 3. Side hair above ears
+  addMesh(hg, new THREE.BoxGeometry(0.022, 0.07, 0.10), hairMat, -0.114, 0.095, -0.02);
+  addMesh(hg, new THREE.BoxGeometry(0.022, 0.07, 0.10), hairMat, 0.114, 0.095, -0.02);
+  // 4. Subtle textured curls across top and sides
+  const curlOffsets: [number, number, number][] = [
+    [-0.06, 0.222, 0.01],
+    [0.06, 0.222, 0.01],
+    [0.0, 0.228, 0.02],
+    [-0.04, 0.224, -0.04],
+    [0.04, 0.224, -0.04],
+    [0.0, 0.220, -0.07],
+    [-0.07, 0.198, -0.05],
+    [0.07, 0.198, -0.05],
+  ];
+  for (const [cx, cy, cz] of curlOffsets) {
+    addMesh(hg, new THREE.SphereGeometry(0.022, 6, 6), hairMat, cx, cy, cz);
   }
 
-  // Full beard & mustache framing big radiant smile
-  attachMustache(hd, human, hairMat, 0.094, 0.026, 0.026);
-  attachBeard(hd, human, hairMat, true, true);
-
-  // Dual white hanging hoodie/earphone cords dangling down chest
+  // Chest accessories: neckband earphones with dangling cords & earbuds + red/white jersey print
   const cg = trackGrp(human, sp, 0, 0, 0);
-  addMesh(cg, new THREE.CylinderGeometry(0.006, 0.006, 0.24, 6), whiteTrimMat, -0.045, 0.32, 0.154, 0, 0, 0.05);
-  addMesh(cg, new THREE.CylinderGeometry(0.006, 0.006, 0.24, 6), whiteTrimMat, 0.045, 0.32, 0.154, 0, 0, -0.05);
+  // Neckband collar wire around back of neck
+  addMesh(cg, new THREE.TorusGeometry(0.088, 0.006, 6, 16, Math.PI * 1.1), darkMat, 0, 0.45, -0.01, Math.PI * 0.12);
+  // Left & right dangling cords down chest
+  addMesh(cg, new THREE.CylinderGeometry(0.003, 0.003, 0.20, 6), darkMat, -0.046, 0.33, 0.150, 0, 0, 0.04);
+  addMesh(cg, new THREE.CylinderGeometry(0.003, 0.003, 0.20, 6), darkMat, 0.046, 0.33, 0.150, 0, 0, -0.04);
+  // White earbud tips dangling near chest
+  addMesh(cg, new THREE.SphereGeometry(0.008, 6, 6), whiteTrimMat, -0.042, 0.23, 0.152);
+  addMesh(cg, new THREE.SphereGeometry(0.008, 6, 6), whiteTrimMat, 0.042, 0.23, 0.152);
+  // Red graphic print slash on chest (from IRL Devil's Finest shirt)
+  addMesh(cg, new THREE.BoxGeometry(0.12, 0.008, 0.004), redAccentMat, -0.025, 0.375, 0.152);
+  addMesh(cg, new THREE.BoxGeometry(0.08, 0.006, 0.004), whiteTrimMat, -0.035, 0.360, 0.152);
 
   // Black crocs with cyan ankle straps
   attachCrocs(human.j.lKnee, human, darkMat, crocsCyanMat);
