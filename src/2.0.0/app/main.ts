@@ -199,6 +199,23 @@ const battingEngine = new BattingEngine(batterFigure, ball, {
   },
 });
 
+// Initialize showcase figures on pitch so the title screen cinematic features real styled office players
+const showcaseBatter = getPlayerByName('Om') || PLAYERS[6];
+const showcaseBowler = getPlayerByName('Darren') || PLAYERS[1];
+batterFigure.applyProfile(showcaseBatter);
+bowlerFigure.applyProfile(showcaseBowler);
+battingEngine.resetBatterPosition();
+bowlerFigure.place(0.15, COURT.stumpsBowlZ - 0.4, 0);
+setBatterStancePose(batterFigure.p, batterFigure.hand);
+
+const showcaseFielders = ['Amrit', 'Maverick', 'Melroy', 'Neeraj', 'Nihal', 'Prasad'];
+showcaseFielders.forEach((name, idx) => {
+  const p = getPlayerByName(name);
+  if (p && fielders.fielders[idx]) {
+    fielders.fielders[idx].applyProfile(p);
+  }
+});
+
 // 10. Bottom Interactive Controls HUD (Directional Shots, Power, Bowling Delivery)
 const bottomHud = new BottomControlsHUD({
   onSelectShot: (dir) => {

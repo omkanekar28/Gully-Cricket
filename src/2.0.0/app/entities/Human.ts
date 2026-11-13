@@ -78,7 +78,7 @@ export class Human {
     this.scale = opt.scale || 0.95;
 
     this.skinMat = (opt.skinMat as THREE.MeshStandardMaterial) ||
-      new THREE.MeshStandardMaterial({ color: opt.skin || 0x8a5a3c, roughness: 0.8 });
+      new THREE.MeshStandardMaterial({ color: opt.skin || 0xdeb887, roughness: 0.55, metalness: 0.05 });
     this.shirtMat = (opt.shirtMat as THREE.MeshStandardMaterial) ||
       new THREE.MeshStandardMaterial({ color: opt.shirt || 0x3b82f6, roughness: 0.8 });
     this.pantsMat = (opt.pantsMat as THREE.MeshStandardMaterial) ||
@@ -185,10 +185,15 @@ export class Human {
   applyProfile(p: Player | null) {
     if (!p) return;
     this.playerData = p;
+    if (this.hairMesh) this.hairMesh.visible = false;
     if (p.hand) this.setHand(p.hand);
     if (this.shirtMat && p.shirt !== undefined) this.shirtMat.color.setHex(p.shirt);
     if (this.pantsMat && p.pants !== undefined) this.pantsMat.color.setHex(p.pants);
-    if (this.skinMat && p.skin !== undefined) this.skinMat.color.setHex(p.skin);
+    if (this.skinMat && p.skin !== undefined) {
+      this.skinMat.color.setHex(p.skin);
+      this.skinMat.roughness = 0.55;
+      this.skinMat.metalness = 0.05;
+    }
     if (this.hairMat && p.hair !== undefined) this.hairMat.color.setHex(p.hair);
 
     if (this.j && this.j.spine) {

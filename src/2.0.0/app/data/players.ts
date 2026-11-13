@@ -58,7 +58,7 @@ export const PLAYERS: Player[] = [
     "shirt": 16096779,
     "shirtTrim": 14251782,
     "pants": 2042167,
-    "skin": 9263928,
+    "skin": 14263418,
     "torsoScale": [
       1.02,
       1.0,
@@ -83,7 +83,7 @@ export const PLAYERS: Player[] = [
     "shirt": 12756601,
     "shirtTrim": 4076839,
     "pants": 2565930,
-    "skin": 6044193,
+    "skin": 7883304,
     "torsoScale": [
       1.65,
       0.94,
@@ -108,7 +108,7 @@ export const PLAYERS: Player[] = [
     "shirt": 1120295,
     "shirtTrim": 14427686,
     "pants": 2565930,
-    "skin": 7029803,
+    "skin": 9263668,
     "torsoScale": [
       1.46,
       0.98,
@@ -133,7 +133,7 @@ export const PLAYERS: Player[] = [
     "shirt": 13358561,
     "shirtTrim": 16317180,
     "pants": 1579035,
-    "skin": 8541755,
+    "skin": 13012318,
     "torsoScale": [
       1.04,
       1.1,
@@ -158,7 +158,7 @@ export const PLAYERS: Player[] = [
     "shirt": 14427686,
     "shirtTrim": 16436245,
     "pants": 1976635,
-    "skin": 10910036,
+    "skin": 14660748,
     "torsoScale": [
       0.88,
       1.12,
@@ -183,7 +183,7 @@ export const PLAYERS: Player[] = [
     "shirt": 988970,
     "shirtTrim": 16777215,
     "pants": 3359061,
-    "skin": 10382149,
+    "skin": 12882016,
     "torsoScale": [
       1.08,
       1.0,
@@ -208,7 +208,7 @@ export const PLAYERS: Player[] = [
     "shirt": 16317180,
     "shirtTrim": 988970,
     "pants": 1579035,
-    "skin": 10514767,
+    "skin": 14596231,
     "torsoScale": [
       1.02,
       1.0,
@@ -233,7 +233,7 @@ export const PLAYERS: Player[] = [
     "shirt": 6651208,
     "shirtTrim": 4149036,
     "pants": 2042167,
-    "skin": 10250050,
+    "skin": 12486748,
     "torsoScale": [
       0.88,
       1.1,
@@ -258,7 +258,7 @@ export const PLAYERS: Player[] = [
     "shirt": 14866892,
     "shirtTrim": 11575175,
     "pants": 1579035,
-    "skin": 10842702,
+    "skin": 13672052,
     "torsoScale": [
       1.16,
       0.98,
@@ -283,7 +283,7 @@ export const PLAYERS: Player[] = [
     "shirt": 16347926,
     "shirtTrim": 16772565,
     "pants": 1976635,
-    "skin": 7226664,
+    "skin": 8212008,
     "torsoScale": [
       1.06,
       0.95,
@@ -308,7 +308,7 @@ export const PLAYERS: Player[] = [
     "shirt": 1120295,
     "shirtTrim": 9741240,
     "pants": 9741240,
-    "skin": 9264187,
+    "skin": 11236426,
     "torsoScale": [
       1.16,
       0.98,
@@ -333,7 +333,7 @@ export const PLAYERS: Player[] = [
     "shirt": 9741240,
     "shirtTrim": 14427686,
     "pants": 1920728,
-    "skin": 10119752,
+    "skin": 14001789,
     "torsoScale": [
       0.96,
       1.08,
@@ -358,7 +358,7 @@ export const PLAYERS: Player[] = [
     "shirt": 592139,
     "shirtTrim": 2565930,
     "pants": 1579035,
-    "skin": 9987908,
+    "skin": 14397576,
     "torsoScale": [
       1.04,
       1.02,
@@ -383,7 +383,7 @@ export const PLAYERS: Player[] = [
     "shirt": 7346732,
     "shirtTrim": 16317180,
     "pants": 1981066,
-    "skin": 8935480,
+    "skin": 11039046,
     "torsoScale": [
       1.18,
       0.96,
@@ -408,7 +408,7 @@ export const PLAYERS: Player[] = [
     "shirt": 16117216,
     "shirtTrim": 13944240,
     "pants": 3621201,
-    "skin": 10250822,
+    "skin": 16107696,
     "torsoScale": [
       1.0,
       1.0,
@@ -433,7 +433,7 @@ export const PLAYERS: Player[] = [
     "shirt": 13358561,
     "shirtTrim": 4674921,
     "pants": 2450411,
-    "skin": 9067066,
+    "skin": 15254949,
     "torsoScale": [
       0.92,
       1.18,
