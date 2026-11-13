@@ -136,7 +136,7 @@ export class BattingEngine {
     }
   }
 
-  updateFootwork(dt: number, isUserBatting: boolean) {
+  updateFootwork(dt: number, isUserBatting: boolean, camMode: string = 'bat') {
     if (!isUserBatting || this.isDefending || this.isSwinging) return;
 
     let moveX = 0;
@@ -148,8 +148,14 @@ export class BattingEngine {
     if (this.keysHeld['KeyS'] || this.keysHeld['s']) moveZ += 1;
 
     if (moveX !== 0 || moveZ !== 0) {
-      this.mx = THREE.MathUtils.clamp(this.mx + moveX * 2.8 * dt, -1.8, 1.8);
-      this.mz = THREE.MathUtils.clamp(this.mz + moveZ * 3.2 * dt, -3.0, 1.0);
+      // In Bowl Cam (+Z looking towards batsman), screen-left is world +X and screen-right is world -X
+      const signX = camMode === 'bowl' ? -1 : 1;
+      const signZ = camMode === 'bowl' ? -1 : 1;
+      const worldDx = moveX * signX;
+      const worldDz = moveZ * signZ;
+
+      this.mx = THREE.MathUtils.clamp(this.mx + worldDx * 2.8 * dt, -1.8, 1.8);
+      this.mz = THREE.MathUtils.clamp(this.mz + worldDz * 3.2 * dt, -3.0, 1.0);
 
       const isLefty = this.batter.hand === 'left';
       const baseX = (isLefty ? 1 : -1) * COURT.batX;

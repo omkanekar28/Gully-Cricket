@@ -521,8 +521,15 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault();
       const up = e.code === 'ArrowUp' || battingEngine.keysHeld['ArrowUp'];
       const down = e.code === 'ArrowDown' || battingEngine.keysHeld['ArrowDown'];
-      const left = e.code === 'ArrowLeft' || battingEngine.keysHeld['ArrowLeft'];
-      const right = e.code === 'ArrowRight' || battingEngine.keysHeld['ArrowRight'];
+      let left = e.code === 'ArrowLeft' || battingEngine.keysHeld['ArrowLeft'];
+      let right = e.code === 'ArrowRight' || battingEngine.keysHeld['ArrowRight'];
+
+      // In Bowl Cam (looking along +Z towards batsman), screen-left is leg-side and screen-right is off-side
+      if (world.cameraCtrl.currentMode === 'bowl') {
+        const temp = left;
+        left = right;
+        right = temp;
+      }
 
       let chosenShot: ShotDirection = 'straight_drive';
       if (down) {
@@ -733,7 +740,7 @@ function animate() {
   }
 
   // 2. Update Batting Footwork & Animations
-  battingEngine.updateFootwork(dt, gameState.battingTeam.isUser);
+  battingEngine.updateFootwork(dt, gameState.battingTeam.isUser, world.cameraCtrl.currentMode);
   battingEngine.update(dt);
 
   // 3. Update Ball Trajectory & Paver Bounces
