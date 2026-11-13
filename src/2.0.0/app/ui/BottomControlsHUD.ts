@@ -26,7 +26,7 @@ export class BottomControlsHUD {
     this.container.style.bottom = '12px';
     this.container.style.left = '50%';
     this.container.style.transform = 'translateX(-50%)';
-    this.container.style.display = 'flex';
+    this.container.style.display = 'none';
     this.container.style.gap = '10px';
     this.container.style.alignItems = 'center';
     this.container.style.background = 'rgba(15, 23, 42, 0.92)';
@@ -43,6 +43,10 @@ export class BottomControlsHUD {
 
     document.body.appendChild(this.container);
     this.render();
+  }
+
+  setVisible(visible: boolean) {
+    this.container.style.display = visible ? 'flex' : 'none';
   }
 
   setMode(isBatting: boolean) {

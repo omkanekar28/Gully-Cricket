@@ -34,8 +34,13 @@ export class TvScoreboardHUD {
     this.container.style.zIndex = '100';
     this.container.style.maxWidth = '95vw';
     this.container.style.pointerEvents = 'auto';
+    this.container.style.display = 'none';
 
     document.body.appendChild(this.container);
+  }
+
+  setVisible(visible: boolean) {
+    this.container.style.display = visible ? 'block' : 'none';
   }
 
   update(gameState: GameState, world: World) {

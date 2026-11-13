@@ -43,13 +43,34 @@ export class SetupScreen {
     const style = document.createElement('style');
     style.id = 'gully-setup-styles';
     style.textContent = `
-      #screen-setup, #modal-how-to-play {
+      #screen-setup {
         position: fixed;
         inset: 0;
-        background: rgba(11, 15, 25, 0.94);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: rgba(11, 15, 25, 0.45);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        color: #f8fafc;
+        user-select: none;
+        animation: fadeInSetup 0.3s ease-out;
+      }
+      @keyframes fadeInSetup {
+        from { opacity: 0; transform: scale(0.98); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      #modal-how-to-play {
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 15, 25, 0.85);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        z-index: 1100;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -415,3 +436,4 @@ export class SetupScreen {
     this.howToPlayModal.style.display = 'none';
   }
 }
+

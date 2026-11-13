@@ -23,6 +23,7 @@ import { TvScoreboardHUD } from './ui/TvScoreboardHUD';
 import { BottomControlsHUD } from './ui/BottomControlsHUD';
 import { DraftScreen } from './ui/DraftScreen';
 import { SetupScreen } from './ui/SetupScreen';
+import { TitleScreen } from './ui/TitleScreen';
 import { COURT, getPlayerByName, PLAYERS } from './data';
 import { ShotDirection } from './gameplay/BatContact';
 
@@ -74,6 +75,12 @@ const gameState = new GameState();
 const toast = new BroadcastToastManager();
 const deadBallUI = new DeadBallAlertUI();
 
+const titleScreen = new TitleScreen({
+  onStart: () => {
+    setupScreen.open();
+  },
+});
+
 const setupScreen = new SetupScreen({
   onProceedToDraft: (settings) => {
     draftScreen.openWithSettings({
@@ -95,6 +102,8 @@ const draftScreen = new DraftScreen({
       settings.userToss === 'bat',
       settings.trialBallEnabled ?? true
     );
+    hud.setVisible(true);
+    bottomHud.setVisible(true);
     syncMatchLineup();
     prepareNextDelivery();
     toast.show(
@@ -246,7 +255,7 @@ syncMatchLineup();
 
 // Prepare delivery cycle
 function prepareNextDelivery() {
-  if (setupScreen.isActive || draftScreen.isActive) return;
+  if (titleScreen.isActive || setupScreen.isActive || draftScreen.isActive) return;
 
   isBallInFlight = false;
   isOutcomeProcessing = false;
@@ -444,7 +453,7 @@ function finishMatch() {
 
 // 13. Comprehensive Keyboard Controls
 window.addEventListener('keydown', (e) => {
-  if (setupScreen.isActive || draftScreen.isActive) return;
+  if (titleScreen.isActive || setupScreen.isActive || draftScreen.isActive) return;
 
   battingEngine.keysHeld[e.code] = true;
   battingEngine.keysHeld[e.key.toLowerCase()] = true;
@@ -788,6 +797,7 @@ function animate() {
   world.update(dt);
 }
 
-// Start game with Match Setup Screen (Overs, Team Size, Toss, House Rules)
-setupScreen.open();
+// Start game in Cinematic Stadium Showcase with Title Screen
+world.cameraCtrl.setMode('cinematic');
+titleScreen.open();
 animate();
