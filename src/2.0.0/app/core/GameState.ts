@@ -79,6 +79,51 @@ export class GameState {
     this.resetLiveStats();
   }
 
+  startDraftedMatch(
+    squadA: Player[],
+    squadB: Player[],
+    overs = 2,
+    userBattingFirst = true,
+    teamAName?: string,
+    teamBName?: string
+  ) {
+    this.overs = overs;
+    const nameA = teamAName || `${squadA[0].name}'s XI`;
+    const nameB = teamBName || `${squadB[0].name}'s XI`;
+
+    const teamA: MatchTeam = {
+      name: nameA,
+      isUser: true,
+      squad: [...squadA],
+      scores: { runs: 0, wickets: 0, ballsDone: 0, oversDone: 0, history: [] },
+    };
+
+    const teamB: MatchTeam = {
+      name: nameB,
+      isUser: false,
+      squad: [...squadB],
+      scores: { runs: 0, wickets: 0, ballsDone: 0, oversDone: 0, history: [] },
+    };
+
+    if (userBattingFirst) {
+      this.innings1Team = teamA;
+      this.innings2Team = teamB;
+    } else {
+      this.innings1Team = teamB;
+      this.innings2Team = teamA;
+    }
+
+    this.currentInnings = 1;
+    this.targetScore = null;
+    this.isMatchFinished = false;
+
+    this.currentBatsman = this.innings1Team.squad[0];
+    this.currentBowler = this.innings2Team.squad[0];
+    this.bowlersUsedInInnings = [this.currentBowler.name];
+
+    this.resetLiveStats();
+  }
+
   get battingTeam(): MatchTeam {
     return this.currentInnings === 1 ? this.innings1Team : this.innings2Team;
   }

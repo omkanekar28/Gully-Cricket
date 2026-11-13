@@ -1,10 +1,19 @@
 import { GameState } from '../core/GameState';
 import { World } from '../scene/World';
 
+export interface TvScoreboardHUDCallbacks {
+  onToggleCamera?: () => void;
+  onToggleVehicles?: () => void;
+  onToggleCrowd?: () => void;
+  onOpenDraft?: () => void;
+}
+
 export class TvScoreboardHUD {
   container: HTMLDivElement;
+  callbacks: TvScoreboardHUDCallbacks;
 
-  constructor() {
+  constructor(callbacks: TvScoreboardHUDCallbacks = {}) {
+    this.callbacks = callbacks;
     this.container = document.createElement('div');
     this.container.id = 'gully-tv-hud';
     this.container.style.position = 'fixed';
@@ -85,24 +94,54 @@ export class TvScoreboardHUD {
         </div>
       </div>
 
-      <div style="display:flex; justify-content:center; align-items:center; gap:14px; font-size:12px; color:#cbd5e1; margin-bottom:8px; flex-wrap:wrap;">
-        <div>🏏 Bat: <strong>${currentBat?.name || 'Batsman'}</strong> (${gameState.liveBattingStats.runs} off ${gameState.liveBattingStats.balls}b)</div>
-        <div>⚡ Bowl: <strong>${currentBowl?.name || 'Bowler'}</strong> (${gameState.liveBowlingStats.wicketsTaken}/${gameState.liveBowlingStats.runsConceded})</div>
-        <div style="display:flex; align-items:center;">Over: ${dotsHtml || '<span style="color:#64748b; font-size:11px;">[ First ball ]</span>'}</div>
+      <div style="display:flex; justify-content:center; align-items:center; gap:16px; font-size:12px; color:#cbd5e1; margin-bottom:8px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${currentBat?.avatarPixel ? `<img src="${currentBat.avatarPixel}" style="width:22px; height:22px; border-radius:4px; border:1px solid #f59e0b; image-rendering:pixelated; object-fit:cover; flex-shrink:0;">` : ''}
+          <div>🏏 Bat: <strong>${currentBat?.name || 'Batsman'}</strong> (${gameState.liveBattingStats.runs} off ${gameState.liveBattingStats.balls}b)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${currentBowl?.avatarPixel ? `<img src="${currentBowl.avatarPixel}" style="width:22px; height:22px; border-radius:4px; border:1px solid #38bdf8; image-rendering:pixelated; object-fit:cover; flex-shrink:0;">` : ''}
+          <div>⚡ Bowl: <strong>${currentBowl?.name || 'Bowler'}</strong> (${gameState.liveBowlingStats.wicketsTaken}/${gameState.liveBowlingStats.runsConceded})</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span style="font-weight:700; color:#94a3b8;">Over:</span>
+          ${dotsHtml || '<span style="color:#64748b; font-size:11px;">[ First ball ]</span>'}
+        </div>
       </div>
 
-      <div style="display:flex; gap:6px; justify-content:center; font-size:11px; font-family:monospace; flex-wrap:wrap;">
-        <span style="background:rgba(30,41,59,0.9); padding:2px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.1);">
+      <div style="display:flex; gap:6px; justify-content:center; align-items:center; font-size:11px; font-family:monospace; flex-wrap:wrap;">
+        <button id="btn-hud-cam" style="background:rgba(30,41,59,0.9); color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:6px; cursor:pointer; font-family:inherit;">
           📷 [C] ${camNames[world.cameraCtrl.currentMode] || world.cameraCtrl.currentMode}
-        </span>
-        <span style="background:rgba(30,41,59,0.9); padding:2px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.1);">
+        </button>
+        <button id="btn-hud-cars" style="background:rgba(30,41,59,0.9); color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:6px; cursor:pointer; font-family:inherit;">
           🚗 [V] Cars (${world.vehicles.vehiclesVisible ? 'ON' : 'OFF'})
-        </span>
-        <span style="background:rgba(30,41,59,0.9); padding:2px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.1);">
+        </button>
+        <button id="btn-hud-crowd" style="background:rgba(30,41,59,0.9); color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:6px; cursor:pointer; font-family:inherit;">
           👥 [B] Crowd (${world.audience.audienceVisible ? 'ON' : 'OFF'})
-        </span>
+        </button>
+        <button id="btn-hud-draft" style="background:linear-gradient(135deg, rgba(245,158,11,0.25), rgba(217,119,6,0.25)); color:#f59e0b; border:1px solid #f59e0b; padding:2px 10px; border-radius:6px; cursor:pointer; font-weight:800; font-family:inherit;">
+          ⚔️ [R] Roster Draft
+        </button>
       </div>
     `;
+
+    // Wire HUD button clicks
+    this.container.querySelector('#btn-hud-cam')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onToggleCamera?.();
+    });
+    this.container.querySelector('#btn-hud-cars')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onToggleVehicles?.();
+    });
+    this.container.querySelector('#btn-hud-crowd')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onToggleCrowd?.();
+    });
+    this.container.querySelector('#btn-hud-draft')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onOpenDraft?.();
+    });
   }
 }
 

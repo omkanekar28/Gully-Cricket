@@ -140,9 +140,9 @@ gully-cricket/
 - [x] Port 6-player fielding presets (balanced, close wall trap, deep defense) with interception and catch math (`FieldersManager.ts`).
 - [x] Port broadcast toasts (`BroadcastToast.ts`) and dead-ball radial countdown timer alert.
 
-### Step 6: TV Broadcast HUD & Mortal Kombat Draft Screen 🎯 (CURRENT STEP)
-- [ ] Port the floating glassmorphic scoreboard, ball-tracker dots, broadcast toast notifications, and player mini-portraits.
-- [ ] Port the 4x4 Mortal Kombat fighter selection grid with real player pixel portraits and 3D preview spotlight.
+### Step 6: TV Broadcast HUD & Mortal Kombat Draft Screen ✅ (COMPLETED)
+- [x] Port the floating glassmorphic scoreboard, ball-tracker dots, broadcast toast notifications, and player mini-portraits.
+- [x] Port the 4x4 Mortal Kombat fighter selection grid with real player pixel portraits and 3D preview spotlight.
 
 ### Step 7: Sound & Audio Upgrade
 - [ ] Integrate Web Audio / Howler.js for:

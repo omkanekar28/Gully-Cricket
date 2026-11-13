@@ -21,6 +21,7 @@ import { GameState } from './core/GameState';
 import { BroadcastToastManager, DeadBallAlertUI } from './ui/BroadcastToast';
 import { TvScoreboardHUD } from './ui/TvScoreboardHUD';
 import { BottomControlsHUD } from './ui/BottomControlsHUD';
+import { DraftScreen } from './ui/DraftScreen';
 import { COURT, getPlayerByName, PLAYERS } from './data';
 import { ShotDirection } from './gameplay/BatContact';
 
@@ -71,7 +72,43 @@ const gameState = new GameState();
 // 8. Visual Broadcast Toasts, Dead Ball Alert & TV Scoreboard HUD
 const toast = new BroadcastToastManager();
 const deadBallUI = new DeadBallAlertUI();
-const hud = new TvScoreboardHUD();
+
+const draftScreen = new DraftScreen({
+  onToast: (title, desc, duration) => toast.show(title, desc, duration),
+  onStartMatch: (settings) => {
+    gameState.startDraftedMatch(
+      settings.teamA,
+      settings.teamB,
+      settings.overs,
+      settings.userToss === 'bat'
+    );
+    syncMatchLineup();
+    prepareNextDelivery();
+    toast.show(
+      '⚔️ MATCH STARTED!',
+      `${settings.teamA[0].name}'s XI vs ${settings.teamB[0].name}'s XI • ${settings.overs} Overs Match!`,
+      3000
+    );
+  },
+});
+
+const hud = new TvScoreboardHUD({
+  onToggleCamera: () => {
+    world.cameraCtrl.cycleMode();
+    updateHudUI();
+  },
+  onToggleVehicles: () => {
+    world.vehicles.toggleVisible();
+    updateHudUI();
+  },
+  onToggleCrowd: () => {
+    world.audience.toggleVisible();
+    updateHudUI();
+  },
+  onOpenDraft: () => {
+    draftScreen.open();
+  },
+});
 
 function updateHudUI() {
   hud.update(gameState, world);
@@ -373,31 +410,39 @@ function handleInningsBreak() {
 
 function finishMatch() {
   const summary = gameState.getSummary();
-  toast.show(summary.title, summary.desc, 5000);
+  toast.show(summary.title, `${summary.desc} • Press [R] to Draft New Squads!`, 6000);
   world.audience.triggerEmote('celebrate', 4.5);
   updateHudUI();
 }
 
 // 13. Comprehensive Keyboard Controls
 window.addEventListener('keydown', (e) => {
+  if (draftScreen.isActive) return;
+
   battingEngine.keysHeld[e.code] = true;
   battingEngine.keysHeld[e.key.toLowerCase()] = true;
 
-  // 1. Camera Toggle
+  // 1. Roster Draft Hotkey [R]
+  if (e.key === 'r' || e.key === 'R') {
+    draftScreen.open();
+    return;
+  }
+
+  // 2. Camera Toggle
   if (e.key === 'c' || e.key === 'C') {
     world.cameraCtrl.cycleMode();
     updateHudUI();
     return;
   }
 
-  // 2. Vehicles Toggle
+  // 3. Vehicles Toggle
   if (e.key === 'v' || e.key === 'V') {
     world.vehicles.toggleVisible();
     updateHudUI();
     return;
   }
 
-  // 3. Audience Toggle
+  // 4. Audience Toggle
   if (e.key === 'b' || e.key === 'B') {
     const isVis = world.audience.toggleVisible();
     updateHudUI();
@@ -409,7 +454,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  // 4. Dead Ball Hotkey [D]
+  // 5. Dead Ball Hotkey [D]
   if (rulesEngine.deadBallWindowActive && (e.key === 'd' || e.key === 'D')) {
     e.preventDefault();
     handleCallDeadBall();
@@ -609,7 +654,8 @@ window.addEventListener('pointerdown', (e) => {
     (e.target as HTMLElement)?.closest('#gully-tv-hud') ||
     (e.target as HTMLElement)?.closest('#dead-ball-alert-ui') ||
     (e.target as HTMLElement)?.closest('#gully-bottom-hud') ||
-    (e.target as HTMLElement)?.closest('#gully-toast')
+    (e.target as HTMLElement)?.closest('#gully-toast') ||
+    (e.target as HTMLElement)?.closest('#screen-draft')
   ) return;
 
   if (gameState.battingTeam.isUser) {
