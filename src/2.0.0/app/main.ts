@@ -225,7 +225,7 @@ function prepareNextDelivery() {
 
 function startBattingPrepCountdown() {
   if (prepTimer) clearInterval(prepTimer);
-  prepCountdown = 3;
+  prepCountdown = 5;
   toast.show('⚡ GET READY!', `Bowler approaching in ${prepCountdown}s (Press Space to bowl now)`, 1000);
 
   prepTimer = setInterval(() => {
