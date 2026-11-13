@@ -156,9 +156,12 @@ gully-cricket/
   - [x] Double-bounce dead-ball alert buzzer and arcade draft selection lock-in chimes.
   - [x] HUD sound toggle button (`🔊 [M] Sound`) and keyboard hotkey `[M]` with master gain control.
 
-### Step 8: Build Verification & Single-File Test
-- [ ] Run `npm run build` to generate `dist/index.html`.
-- [ ] Test that the generated single HTML file opens locally in any browser without a web server and plays with 100% parity to version 1.0.0.
+### Step 8: Build Verification & Single-File Test ✅ (COMPLETED)
+- [x] Run `npm run build` to generate `dist/index.html` (and `src/2.0.0/dist/index.html`).
+- [x] Verified single self-contained HTML file (743.92 kB, 232 kB gzip) with zero external script/asset dependencies (Three.js and 16 player portraits completely inlined).
+- [x] Verified local execution from `file://` and HTTP server with 100% parity to version 1.0.0 (Boca De Vaca arena, Mortal Kombat draft, car alarms, gully rules, and sound effects).
+- [x] Verified zero references to Cricket 07 or EA Sports across all code, comments, and UI strings.
+- [x] Confirmed root build script (`npm run build`) automatically compiles and synchronizes `dist/index.html` for direct drag-and-drop sharing on Slack/WhatsApp.
 
 ---
 
