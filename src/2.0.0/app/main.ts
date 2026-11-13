@@ -295,21 +295,12 @@ function processOutcome(outcome: RuleOutcome) {
     }
   } else if (outcome.type === 'TWO_RUNS') {
     gameState.recordRuns(2);
-    world.audience.triggerEmote('cheer');
     toast.show(outcome.title, outcome.desc, 1400);
   } else if (outcome.type === 'ONE_RUN') {
     gameState.recordRuns(1);
-    if (outcome.title.includes('DROPPED')) {
-      world.audience.triggerEmote('tantrum');
-    } else {
-      world.audience.triggerEmote('cheer');
-    }
     toast.show(outcome.title, outcome.desc, 1400);
   } else if (outcome.type === 'DOT') {
     gameState.recordDot();
-    if (Math.random() < 0.45) {
-      world.audience.triggerEmote('cheer', 1.6);
-    }
     toast.show(outcome.title, outcome.desc, 1200);
   }
 
@@ -380,6 +371,7 @@ function handleInningsBreak() {
 function finishMatch() {
   const summary = gameState.getSummary();
   toast.show(summary.title, summary.desc, 5000);
+  world.audience.triggerEmote('celebrate', 4.5);
   updateHudUI();
 }
 
@@ -408,12 +400,9 @@ window.addEventListener('keydown', (e) => {
     updateHudUI();
     toast.show(
       isVis ? '👥 AUDIENCE: ON' : '👥 AUDIENCE: OFF',
-      isVis ? 'Rock crowd is cheering from the side!' : 'Audience hidden',
+      isVis ? 'Rock crowd is watching from the side!' : 'Audience hidden',
       1200
     );
-    if (isVis) {
-      world.audience.triggerEmote('cheer', 2.0);
-    }
     return;
   }
 
