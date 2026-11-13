@@ -519,16 +519,23 @@ window.addEventListener('keydown', (e) => {
     const isArrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code);
     if (isArrow) {
       e.preventDefault();
-      const up = e.code === 'ArrowUp' || battingEngine.keysHeld['ArrowUp'];
-      const down = e.code === 'ArrowDown' || battingEngine.keysHeld['ArrowDown'];
+      let up = e.code === 'ArrowUp' || battingEngine.keysHeld['ArrowUp'];
+      let down = e.code === 'ArrowDown' || battingEngine.keysHeld['ArrowDown'];
       let left = e.code === 'ArrowLeft' || battingEngine.keysHeld['ArrowLeft'];
       let right = e.code === 'ArrowRight' || battingEngine.keysHeld['ArrowRight'];
 
-      // In Bowl Cam (looking along +Z towards batsman), screen-left is leg-side and screen-right is off-side
+      // In Bowl Cam (camera looking along +Z towards batsman, facing opposite to Bat Cam):
+      // - Down Arrow hits towards screen-bottom (the 4-run front wall straight drive)
+      // - Up Arrow holds defensive block at the stumps
+      // - Left/Right are reversed so Left Arrow hits to screen-left and Right Arrow to screen-right
       if (world.cameraCtrl.currentMode === 'bowl') {
-        const temp = left;
+        const tempLR = left;
         left = right;
-        right = temp;
+        right = tempLR;
+
+        const tempUD = up;
+        up = down;
+        down = tempUD;
       }
 
       let chosenShot: ShotDirection = 'straight_drive';
