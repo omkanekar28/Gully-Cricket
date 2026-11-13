@@ -65,6 +65,7 @@ export class PitchMarkerManager {
     this.group.add(this.markerStem);
 
     this.group.position.set(this.aim.x, 0.02, this.aim.z);
+    this.group.visible = false;
     scene.add(this.group);
 
     // 4. Batting Timing Ring (Contracts to green sweet spot as delivery approaches)

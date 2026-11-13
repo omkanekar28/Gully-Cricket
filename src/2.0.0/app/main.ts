@@ -82,6 +82,7 @@ const bowlingEngine = new BowlingEngine(bowlerFigure, ball, pitchMarker, bowling
   onToast: (title, desc, duration) => toast.show(title, desc, duration),
   onDeliveryLaunched: () => {
     isBallInFlight = true;
+    pitchMarker.setVisible(true);
     updateHudUI();
   },
 });
@@ -200,7 +201,8 @@ function prepareNextDelivery() {
   cleanupAllReactions();
   deadBallUI.hide();
 
-  pitchMarker.setVisible(true);
+  // Show pitch marker only if user is bowling (to aim); hide when batting until bowler bowls
+  pitchMarker.setVisible(!gameState.battingTeam.isUser);
   battingEngine.resetBatterPosition();
   setBatterStancePose(batterFigure.p, batterFigure.hand);
 
@@ -254,6 +256,7 @@ function processOutcome(outcome: RuleOutcome) {
   if (isOutcomeProcessing) return;
   isOutcomeProcessing = true;
   ball.live = false;
+  pitchMarker.setVisible(false);
 
   const batting = gameState.battingTeam;
   let delay = outcome.delayMs ?? 1600;
@@ -654,6 +657,11 @@ function animate() {
   // 3. Update Ball Trajectory & Paver Bounces
   if (ball.live) {
     updateBallTrajectory(ball, dt);
+
+    // Hide pitch marker once the ball has bounced past the landing spot or contact is made
+    if (ball.isHit || (ball.bounces > 0 && ball.pos.z > pitchMarker.getAimPosition().z + 0.3)) {
+      pitchMarker.setVisible(false);
+    }
 
     // Contracting Batting Timing Ring
     if (!ball.isHit) {
