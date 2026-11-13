@@ -26,21 +26,25 @@ import { SetupScreen } from './ui/SetupScreen';
 import { TitleScreen } from './ui/TitleScreen';
 import { COURT, getPlayerByName, PLAYERS } from './data';
 import { ShotDirection } from './gameplay/BatContact';
+import { SoundManager } from './audio/SoundManager';
 
 console.log('🏏 Gully Cricket 2.0 Engine Initializing...');
 
 const app = document.getElementById('app') || document.body;
 
-// 1. Initialize 3D World (Boca De Vaca Arena, Lights, Cameras, Vehicles, Audience)
+// 1. Initialize Procedural Web Audio Engine
+const soundManager = new SoundManager();
+
+// 2. Initialize 3D World (Boca De Vaca Arena, Lights, Cameras, Vehicles, Audience)
 const world = new World(app);
 
-// 2. Initialize Stumps & Crease Markings
+// 3. Initialize Stumps & Crease Markings
 const stumps = new StumpsManager(world.scene);
 
-// 3. Initialize Red Leather Cricket Ball
+// 4. Initialize Red Leather Cricket Ball
 const ball = new Ball(world.scene);
 
-// 4. Initialize Batsman & Bowler Skeletal Rig Figures
+// 5. Initialize Batsman & Bowler Skeletal Rig Figures
 const batterFigure = new Human({
   scene: world.scene,
   scale: 0.95,
@@ -60,29 +64,33 @@ setAnimationContext({
   scene: world.scene,
 });
 
-// 5. Initialize Fielders Manager (6 fielders with presets)
+// 6. Initialize Fielders Manager (6 fielders with presets)
 const fielders = new FieldersManager(world.scene);
 
-// 6. Pitch Aiming Marker & Bowling Meter
+// 7. Pitch Aiming Marker & Bowling Meter
 const pitchMarker = new PitchMarkerManager(world.scene);
 const bowlingMeter = new BowlingMeter();
 
-// 7. Rules Engine & Game State Machine
+// 8. Rules Engine & Game State Machine
 const rulesEngine = new RulesEngine();
 const gameState = new GameState();
 
-// 8. Visual Broadcast Toasts, Dead Ball Alert & TV Scoreboard HUD
+// 9. Visual Broadcast Toasts, Dead Ball Alert & TV Scoreboard HUD
 const toast = new BroadcastToastManager();
 const deadBallUI = new DeadBallAlertUI();
 
 const titleScreen = new TitleScreen({
   onStart: () => {
+    soundManager.init();
+    soundManager.playClick();
     setupScreen.open();
   },
 });
 
 const setupScreen = new SetupScreen({
   onProceedToDraft: (settings) => {
+    soundManager.init();
+    soundManager.playClick();
     draftScreen.openWithSettings({
       overs: settings.overs,
       teamSize: settings.teamSize,
@@ -94,7 +102,11 @@ const setupScreen = new SetupScreen({
 
 const draftScreen = new DraftScreen({
   onToast: (title, desc, duration) => toast.show(title, desc, duration),
+  onLockIn: () => {
+    soundManager.playDraftLock();
+  },
   onStartMatch: (settings) => {
+    soundManager.playClick();
     gameState.startDraftedMatch(
       settings.teamA,
       settings.teamB,
@@ -113,6 +125,7 @@ const draftScreen = new DraftScreen({
     );
   },
   onClose: () => {
+    soundManager.playClick();
     setupScreen.open();
   },
 });
@@ -120,41 +133,61 @@ const draftScreen = new DraftScreen({
 const hud = new TvScoreboardHUD({
   onToggleCamera: () => {
     world.cameraCtrl.cycleMode();
+    soundManager.playClick();
     updateHudUI();
   },
   onToggleVehicles: () => {
     world.vehicles.toggleVisible();
+    soundManager.playClick();
     updateHudUI();
   },
   onToggleCrowd: () => {
     world.audience.toggleVisible();
+    soundManager.playClick();
     updateHudUI();
   },
+  onToggleSound: () => {
+    const muted = soundManager.toggleMute();
+    updateHudUI();
+    toast.show(
+      muted ? '🔇 AUDIO MUTED' : '🔊 AUDIO ON',
+      muted ? 'Press [M] to unmute audio' : 'Web Audio synthesis active',
+      1200
+    );
+  },
   onOpenDraft: () => {
+    soundManager.playClick();
     setupScreen.open();
   },
 });
 
 function updateHudUI() {
-  hud.update(gameState, world);
+  hud.update(gameState, world, soundManager.muted);
 }
 
-// 9. Bowling & Batting Engines
+// 10. Bowling & Batting Engines
 const bowlingEngine = new BowlingEngine(bowlerFigure, ball, pitchMarker, bowlingMeter, {
   onToast: (title, desc, duration) => toast.show(title, desc, duration),
   onDeliveryLaunched: () => {
     isBallInFlight = true;
     pitchMarker.setVisible(true);
+    soundManager.playBowlingRelease();
     updateHudUI();
   },
 });
 
 const battingEngine = new BattingEngine(batterFigure, ball, {
   onToast: (title, desc, duration) => toast.show(title, desc, duration),
-  onContact: () => {
+  onContact: (shotDir, _isPopUp, power) => {
     pitchMarker.setVisible(false);
+    if (shotDir === 'safe_recovery') {
+      soundManager.playDefensiveTap();
+    } else {
+      soundManager.playBatCrack(power, power >= 65);
+    }
   },
   onDeadBallOpportunity: () => {
+    soundManager.playDeadBallAlert();
     if (gameState.battingTeam.isUser) {
       rulesEngine.startDeadBallWindow(
         (sec) => deadBallUI.show(sec),
@@ -328,6 +361,7 @@ function processOutcome(outcome: RuleOutcome) {
   if (outcome.carAlarm) {
     world.vehicles.triggerAlarm(outcome.carAlarm);
     world.audience.triggerEmote('car_hit');
+    soundManager.playCarAlarm();
   }
 
   // Gully Rule: Trial Ball on first ball of innings
@@ -345,12 +379,15 @@ function processOutcome(outcome: RuleOutcome) {
   } else if (outcome.type === 'BOWLED') {
     gameState.recordWicket('BOWLED');
     stumps.rattleStumps();
+    soundManager.playStumpsRattle();
+    soundManager.playWicketReaction();
     triggerReaction(Math.random() < 0.35 ? 'batsman_bat_break' : 'fielder_celebrate');
     world.audience.triggerEmote(Math.random() < 0.5 ? 'fight' : 'tantrum');
     toast.show(outcome.title, outcome.desc, 2000);
     delay = 2400;
   } else if (outcome.type === 'CAUGHT_OUT' || outcome.type === 'DIRECT_WALL_OUT' || outcome.type === 'OVER_WALL_OUT') {
     gameState.recordWicket(outcome.type);
+    soundManager.playWicketReaction();
     triggerReaction('fielder_celebrate');
     if (outcome.type === 'OVER_WALL_OUT') {
       world.audience.triggerEmote('car_hit');
@@ -361,6 +398,7 @@ function processOutcome(outcome: RuleOutcome) {
     delay = 2400;
   } else if (outcome.type === 'FOUR_RUNS') {
     gameState.recordRuns(4);
+    soundManager.playCrowdCheer();
     world.audience.triggerEmote('celebrate');
     if (Math.random() < 0.3) {
       triggerReaction('batsman_dance');
@@ -446,6 +484,7 @@ function handleInningsBreak() {
 
 function finishMatch() {
   const summary = gameState.getSummary();
+  soundManager.playCrowdCheer(4.0);
   toast.show(summary.title, `${summary.desc} • Press [R] to Draft New Squads!`, 6000);
   world.audience.triggerEmote('celebrate', 4.5);
   updateHudUI();
@@ -453,13 +492,28 @@ function finishMatch() {
 
 // 13. Comprehensive Keyboard Controls
 window.addEventListener('keydown', (e) => {
+  soundManager.init();
   if (titleScreen.isActive || setupScreen.isActive || draftScreen.isActive) return;
 
   battingEngine.keysHeld[e.code] = true;
   battingEngine.keysHeld[e.key.toLowerCase()] = true;
 
+  // Sound / Mute Toggle [M]
+  if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    const muted = soundManager.toggleMute();
+    updateHudUI();
+    toast.show(
+      muted ? '🔇 AUDIO MUTED' : '🔊 AUDIO ON',
+      muted ? 'Press [M] to unmute audio' : 'Web Audio synthesis active',
+      1200
+    );
+    return;
+  }
+
   // 1. Setup / Roster Draft Hotkey [R]
   if (e.key === 'r' || e.key === 'R') {
+    soundManager.playClick();
     setupScreen.open();
     return;
   }
@@ -467,6 +521,7 @@ window.addEventListener('keydown', (e) => {
   // 2. Camera Toggle
   if (e.key === 'c' || e.key === 'C') {
     world.cameraCtrl.cycleMode();
+    soundManager.playClick();
     updateHudUI();
     return;
   }
@@ -474,6 +529,7 @@ window.addEventListener('keydown', (e) => {
   // 3. Vehicles Toggle
   if (e.key === 'v' || e.key === 'V') {
     world.vehicles.toggleVisible();
+    soundManager.playClick();
     updateHudUI();
     return;
   }
@@ -481,6 +537,7 @@ window.addEventListener('keydown', (e) => {
   // 4. Audience Toggle
   if (e.key === 'b' || e.key === 'B') {
     const isVis = world.audience.toggleVisible();
+    soundManager.playClick();
     updateHudUI();
     toast.show(
       isVis ? '👥 AUDIENCE: ON' : '👥 AUDIENCE: OFF',
@@ -700,6 +757,7 @@ window.addEventListener('keyup', (e) => {
 
 // Pointer / Click Controls (Click to skip prep or swing)
 window.addEventListener('pointerdown', (e) => {
+  soundManager.init();
   if (
     (e.target as HTMLElement)?.closest('#gully-tv-hud') ||
     (e.target as HTMLElement)?.closest('#dead-ball-alert-ui') ||
@@ -752,7 +810,9 @@ function animate() {
 
   // 3. Update Ball Trajectory & Paver Bounces
   if (ball.live) {
-    updateBallTrajectory(ball, dt);
+    updateBallTrajectory(ball, dt, (speed) => {
+      soundManager.playPaverBounce(speed);
+    });
 
     // Hide pitch marker once the ball has bounced past the landing spot or contact is made
     if (ball.isHit || (ball.bounces > 0 && ball.pos.z > pitchMarker.getAimPosition().z + 0.3)) {

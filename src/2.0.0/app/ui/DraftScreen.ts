@@ -11,6 +11,7 @@ export interface DraftScreenCallbacks {
     trialBallEnabled?: boolean;
   }) => void;
   onToast?: (title: string, desc: string, duration?: number) => void;
+  onLockIn?: () => void;
   onClose?: () => void;
 }
 
@@ -743,6 +744,7 @@ export class DraftScreen {
     if (!player || this.draftedIds.has(player.id)) return;
 
     this.isLockingIn = true;
+    this.callbacks.onLockIn?.();
 
     // Visual lock stamp
     const stamp = this.container.querySelector('#spotlight-lock-stamp') as HTMLElement;
@@ -827,6 +829,7 @@ export class DraftScreen {
         '🎩 CPU BAT FLIP!',
       ];
       this.callbacks.onToast?.(animTitles[animIdx], `CPU drafts ${cpuPick.name}!`, 1800);
+      this.callbacks.onLockIn?.();
 
       this.playFunnyAnimation(animIdx, () => {
         if (stamp) {

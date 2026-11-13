@@ -144,12 +144,17 @@ gully-cricket/
 - [x] Port the floating glassmorphic scoreboard, ball-tracker dots, broadcast toast notifications, and player mini-portraits.
 - [x] Port the 4x4 Mortal Kombat fighter selection grid with real player pixel portraits and 3D preview spotlight.
 
-### Step 7: Sound & Audio Upgrade
-- [ ] Integrate Web Audio / Howler.js for:
-  - Crack of the bat (safe wood tap vs power hit).
-  - Concrete/paving stone bounce sounds.
-  - Car alarm siren when boundary shots strike the Endeavour or Baleno.
-  - Audience clapping on 4s and banter/arguing on wickets.
+### Step 7: Sound & Audio Upgrade ✅ (COMPLETED)
+- [x] Zero-dependency procedural Web Audio API sound synthesis engine (`SoundManager.ts`):
+  - [x] Willow wood bat cracks: high-frequency leather seam transient click + resonant body vibration + sub-bass punch for power drives (70%+ power).
+  - [x] Soft defensive tap for Rahul Dravid style dead-bat blocks (`safe_recovery`).
+  - [x] Concrete & terracotta paver stone ground bounce audio scaled dynamically by vertical impact velocity (`vy`).
+  - [x] Sharmaji's Ford Endeavour & Suzuki Baleno body hits + alternating 940Hz/720Hz dual-tone car alarm siren.
+  - [x] Neon yellow plastic gully wickets rattle & tumble clatter on clean bowled.
+  - [x] Audience crowd roar & granular clapping bursts on 4-run boundaries and match victory.
+  - [x] Collective crowd groan ("Ooooh!") + piercing two-tone umpire whistle blast on wickets (bowled, caught, direct-wall).
+  - [x] Double-bounce dead-ball alert buzzer and arcade draft selection lock-in chimes.
+  - [x] HUD sound toggle button (`🔊 [M] Sound`) and keyboard hotkey `[M]` with master gain control.
 
 ### Step 8: Build Verification & Single-File Test
 - [ ] Run `npm run build` to generate `dist/index.html`.

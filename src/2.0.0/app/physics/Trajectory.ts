@@ -66,7 +66,11 @@ export function launchUnderarmDelivery(ball: Ball, params: LaunchParams) {
 /**
  * Integrates ball motion: gravity, air drag, velocity, and paver bounce
  */
-export function updateBallTrajectory(ball: Ball, dt: number) {
+export function updateBallTrajectory(
+  ball: Ball,
+  dt: number,
+  onBounce?: (impactSpeed: number) => void
+) {
   if (!ball.live) return;
 
   // 1. Realistic Earth Gravity
@@ -80,7 +84,7 @@ export function updateBallTrajectory(ball: Ball, dt: number) {
   ball.pos.addScaledVector(ball.vel, dt);
 
   // 4. Paver bounce & friction
-  processPaverBounce(ball, dt);
+  processPaverBounce(ball, dt, onBounce);
 
   // 5. Update mesh & shadow
   ball.syncMesh();
@@ -89,7 +93,11 @@ export function updateBallTrajectory(ball: Ball, dt: number) {
 /**
  * Applies Paver bounce physics, restitution, spin-turn break, and rolling friction
  */
-export function processPaverBounce(ball: Ball, dt: number) {
+export function processPaverBounce(
+  ball: Ball,
+  dt: number,
+  onBounce?: (impactSpeed: number) => void
+) {
   if (ball.pos.y <= 0.09) {
     ball.pos.y = 0.09;
 
@@ -105,6 +113,7 @@ export function processPaverBounce(ball: Ball, dt: number) {
         ball.vel.y = vy * restitution;
         ball.vel.x *= 0.92;
         ball.vel.z *= 0.92;
+        onBounce?.(vy);
       } else {
         ball.vel.y = 0; // Settles to smooth roll
       }

@@ -14,7 +14,7 @@ import { executeBatContact, ShotDirection } from './BatContact';
 
 export interface BattingEngineCallbacks {
   onToast?: (title: string, desc: string, duration?: number) => void;
-  onContact?: (shotDir: ShotDirection, isPopUp: boolean) => void;
+  onContact?: (shotDir: ShotDirection, isPopUp: boolean, power: number) => void;
   onDeadBallOpportunity?: () => void;
 }
 
@@ -128,7 +128,7 @@ export class BattingEngine {
       );
 
       this.callbacks.onToast?.(result.toastTitle, result.toastDesc, 1300);
-      this.callbacks.onContact?.(this.currentShotDir, result.isPopUp);
+      this.callbacks.onContact?.(this.currentShotDir, result.isPopUp, this.selectedShotPower);
 
       if (this.ball.bouncesBeforeCrease > 1) {
         this.callbacks.onDeadBallOpportunity?.();
@@ -197,7 +197,7 @@ export class BattingEngine {
             'Defended a ball that was too high! Floated into the air!',
             1600
           );
-          this.callbacks.onContact?.('safe_recovery', true);
+          this.callbacks.onContact?.('safe_recovery', true, 35);
           return true;
         } else {
           this.ball.isHit = true;
@@ -213,7 +213,7 @@ export class BattingEngine {
             'Bat presented softly right in line! Fatigue -25%',
             1500
           );
-          this.callbacks.onContact?.('safe_recovery', false);
+          this.callbacks.onContact?.('safe_recovery', false, 35);
           return true;
         }
       }
