@@ -348,6 +348,8 @@ function attachFullShortBeard(
     mustacheW?: number;
     jawThickness?: number;
     chinW?: number;
+    hasGoatee?: boolean;
+    hasConnectors?: boolean;
   } = {}
 ) {
   const g = trackGrp(human, head, 0, 0, 0);
@@ -355,13 +357,15 @@ function attachFullShortBeard(
   const mW = opts.mustacheW ?? 0.088;
   const chinW = opts.chinW ?? 0.058;
   const thick = opts.jawThickness ?? 0.020;
+  const hasGoatee = opts.hasGoatee ?? true;
+  const hasConnectors = opts.hasConnectors ?? true;
 
   // 1. Sideburns (in front of each ear, from hairline y=0.095 down to jaw y=0.050)
   for (const s of [-1, 1]) {
     addMesh(g, new THREE.BoxGeometry(0.018, 0.046, 0.032), hairMat, s * 0.112, 0.072, 0.014);
   }
 
-  // 2. Jawline Ramps (angled from below ears forward-and-down to chin)
+  // 2. Jawline Ramps (angled from below ears forward-and-down along jaw)
   for (const s of [-1, 1]) {
     // Mandible angle (under ear to mid-jaw)
     addMesh(
@@ -376,33 +380,37 @@ function attachFullShortBeard(
       s * -0.12
     );
 
-    // Forward jaw (mid-jaw to chin corner)
+    // Forward jaw (mid-jaw toward chin)
     addMesh(
       g,
-      new THREE.BoxGeometry(0.024, thick + 0.008, 0.065),
+      new THREE.BoxGeometry(0.022, thick + 0.006, 0.060),
       hairMat,
-      s * 0.062,
+      s * 0.060,
       0.006,
-      0.088,
+      0.086,
       0.15,
       s * -0.45,
       s * -0.18
     );
   }
 
-  // 3. Chin Goatee & Under-Chin
-  // Front chin pad
-  addMesh(g, new THREE.BoxGeometry(chinW, 0.036, 0.038), hairMat, 0, -0.006, 0.116);
-  // Lower chin tip & under-jaw
-  addMesh(g, new THREE.BoxGeometry(chinW * 0.85, 0.026, 0.055), hairMat, 0, -0.024, 0.092, -0.15, 0, 0);
+  // 3. Chin Goatee & Under-Chin (omitted when hasGoatee is false)
+  if (hasGoatee && chinW > 0) {
+    // Front chin pad
+    addMesh(g, new THREE.BoxGeometry(chinW, 0.036, 0.038), hairMat, 0, -0.006, 0.116);
+    // Lower chin tip & under-jaw
+    addMesh(g, new THREE.BoxGeometry(chinW * 0.85, 0.026, 0.055), hairMat, 0, -0.024, 0.092, -0.15, 0, 0);
+  }
 
   // 4. Mouth-to-Jaw Connectors (connects outer edges of mustache down to chin/jaw)
-  for (const s of [-1, 1]) {
-    addMesh(g, new THREE.BoxGeometry(0.014, 0.032, 0.016), hairMat, s * (mW * 0.38), 0.024, 0.119);
+  if (hasConnectors) {
+    for (const s of [-1, 1]) {
+      addMesh(g, new THREE.BoxGeometry(0.012, 0.030, 0.014), hairMat, s * (mW * 0.38), 0.024, 0.119);
+    }
   }
 
   // 5. Trimmed Mustache (clean horizontal band above mouth at y = 0.048, z = 0.122)
-  addMesh(g, new THREE.BoxGeometry(mW, 0.020, 0.018), hairMat, 0, 0.048, 0.122);
+  addMesh(g, new THREE.BoxGeometry(mW, 0.018, 0.016), hairMat, 0, 0.048, 0.122);
 }
 
 function attachPoloCollar(spine: THREE.Group, human: Human, collarColor: number | THREE.Material) {
@@ -667,7 +675,7 @@ export function applyNeeraj(human: Human) {
   attachChestDecal(sp, human, portugalCrestTex, 0.14, 0.14, 0.30);
 }
 
-/** 6. NIHAL — Gear 5 Hitter (High-Volume Pompadour / quiff with authentic length, full short beard, One Piece logo, smartwatch) */
+/** 6. NIHAL — Gear 5 Hitter (High-Volume Pompadour / quiff with realistic curved shape & flow, full short beard, One Piece logo, smartwatch) */
 export function applyNihal(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -675,18 +683,39 @@ export function applyNihal(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat);
 
-  // HIGH-VOLUME POMPADOUR / QUIFF WITH AUTHENTIC LENGTH & HEIGHT
+  // REALISTIC VOLUMINOUS QUIFF / POMPADOUR (Organic curved silhouette, zero boxy cap shape)
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.122, 0);
-  // Upward-sweeping front quiff with substantial height and length matching his IRL photo
-  const quiff = addMesh(hg, new THREE.CylinderGeometry(0.075, 0.092, 0.14, 12), hairMat, 0, 0.192, 0.048, 0.30, 0, 0);
-  quiff.scale.set(1.20, 0.90, 1.05);
-  // Textured volume on crown and top
-  addMesh(hg, new THREE.BoxGeometry(0.14, 0.065, 0.16), hairMat, 0, 0.175, 0.015, -0.10);
-  addMesh(hg, new THREE.BoxGeometry(0.12, 0.045, 0.09), hairMat, 0, 0.205, 0.042, 0.22);
-  // Faded side panels
-  addMesh(hg, new THREE.BoxGeometry(0.018, 0.07, 0.09), hairMat, -0.122, 0.088, 0.015);
-  addMesh(hg, new THREE.BoxGeometry(0.018, 0.07, 0.09), hairMat, 0.122, 0.088, 0.015);
+
+  // 1. Natural skull-following base dome
+  addMesh(hg, new THREE.SphereGeometry(0.128, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.50), hairMat, 0, 0.118, -0.01);
+
+  // 2. Main voluminous pompadour crest (curved ellipsoid flowing upward and back)
+  const crest = addMesh(hg, new THREE.SphereGeometry(0.110, 16, 12), hairMat, 0, 0.182, 0.022, -0.14, 0, 0);
+  crest.scale.set(1.12, 0.82, 1.32);
+
+  // 3. Front quiff sweep (organic upward lift above forehead with rounded curve, no flat cap visor)
+  const frontQuiff = addMesh(hg, new THREE.SphereGeometry(0.082, 14, 10), hairMat, 0, 0.186, 0.062, 0.20, 0, 0);
+  frontQuiff.scale.set(1.18, 0.74, 1.05);
+
+  // 4. Textured hair locks along crown (subtle rounded cylinders breaking up the crest into natural hair strands)
+  const waveCoords: [number, number, number, number, number, number][] = [
+    [-0.045, 0.218, 0.040, 0.15, 0.12, 0.15],
+    [0.045, 0.218, 0.040, 0.15, -0.12, -0.15],
+    [-0.035, 0.226, -0.010, -0.10, 0.08, 0.10],
+    [0.035, 0.226, -0.010, -0.10, -0.08, -0.10],
+    [0.0, 0.212, -0.060, -0.22, 0, 0],
+  ];
+  for (const [wx, wy, wz, rx, ry, rz] of waveCoords) {
+    const lock = addMesh(hg, new THREE.CylinderGeometry(0.018, 0.026, 0.08, 8), hairMat, wx, wy, wz, rx, ry, rz);
+    lock.scale.set(1.1, 0.6, 1.1);
+  }
+
+  // 5. Back occipital taper hugging the head down to neck
+  addMesh(hg, new THREE.SphereGeometry(0.122, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.095, -0.04);
+
+  // 6. Smooth tapered side fades
+  addMesh(hg, new THREE.CylinderGeometry(0.024, 0.032, 0.08, 8), hairMat, -0.118, 0.105, 0.01);
+  addMesh(hg, new THREE.CylinderGeometry(0.024, 0.032, 0.08, 8), hairMat, 0.118, 0.105, 0.01);
 
   // Full beard of small length like his IRL photo (connected sideburns, jawline, chin, and mustache)
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.056, jawThickness: 0.022 });
@@ -828,7 +857,7 @@ export function applyPrasad(human: Human) {
   attachChestDecal(sp, human, prasadStripeTex, 0.32, 0.38, 0.22);
 }
 
-/** 11. RALPH — Palm Tree Finisher (Muscular stocky build, flat-top crew cut, palm tree chest box, full connected beard) */
+/** 11. RALPH — Palm Tree Finisher (Muscular stocky build, crew cut with slight top length, small tight beard, NO goatee) */
 export function applyRalph(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -842,13 +871,26 @@ export function applyRalph(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat);
 
-  // Flat-top military crew cut with high-and-tight fade
+  // CREW CUT WITH VISIBLE LENGTH ON TOP (Full skull coverage, definite top length, sharp fade)
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.BoxGeometry(0.165, 0.038, 0.155), hairMat, 0, 0.138, 0.01);
-  addMesh(hg, new THREE.BoxGeometry(0.155, 0.030, 0.040), hairMat, 0, 0.126, 0.085);
+  // Full skull hair dome eliminating baldness
+  addMesh(hg, new THREE.SphereGeometry(0.126, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.50), hairMat, 0, 0.116, 0);
+  // Top crew cut block with slight height/length
+  addMesh(hg, new THREE.BoxGeometry(0.162, 0.036, 0.155), hairMat, 0, 0.218, 0.005);
+  // Crisp front hairline above forehead
+  addMesh(hg, new THREE.BoxGeometry(0.140, 0.024, 0.028), hairMat, 0, 0.198, 0.082, 0.15, 0, 0);
+  // Faded sides & back
+  addMesh(hg, new THREE.BoxGeometry(0.016, 0.085, 0.14), hairMat, -0.118, 0.125, -0.01);
+  addMesh(hg, new THREE.BoxGeometry(0.016, 0.085, 0.14), hairMat, 0.118, 0.125, -0.01);
+  addMesh(hg, new THREE.BoxGeometry(0.18, 0.09, 0.045), hairMat, 0, 0.115, -0.095);
 
-  // Full connected beard of small length (connecting sideburns, jawline, chin, and mustache)
-  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.090, chinW: 0.060, jawThickness: 0.022 });
+  // Small tight beard along jawline & mustache, NO GOATEE (clean chin)
+  attachFullShortBeard(hd, human, hairMat, {
+    mustacheW: 0.076,
+    jawThickness: 0.014,
+    hasGoatee: false,
+    hasConnectors: false,
+  });
 
   // White Palm Tree graphic box badge on chest
   attachChestDecal(sp, human, palmTreeTex, 0.24, 0.24, 0.28);
@@ -888,7 +930,7 @@ export function applySahil(human: Human) {
   addMesh(cg, new THREE.BoxGeometry(0.26, 0.026, 0.014), blueMat, 0, 0.32, 0.146);
 }
 
-/** 13. SHUBHAM — Speed Machine (Messy forward fringe, clean-shaven sharp jaw, all-black athletic look) */
+/** 13. SHUBHAM — Speed Machine (Long layered hair almost covering eyes, clean-shaven sharp jaw, all-black athletic look) */
 export function applyShubham(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -900,16 +942,38 @@ export function applyShubham(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
 
-  // Athletic textured hair with short fringe sitting cleanly on upper forehead (well above eyes at y = 0.096)
+  // LONG LAYERED HAIR ALMOST COVERING EYES
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.122, 0);
-  addMesh(hg, new THREE.BoxGeometry(0.16, 0.045, 0.14), hairMat, 0, 0.140, 0.015, 0.12);
-  // Neat fringe locks on upper forehead ending at y >= 0.115 (safely above eyes at y = 0.096, z <= 0.118)
-  addMesh(hg, new THREE.BoxGeometry(0.042, 0.030, 0.020), hairMat, -0.044, 0.130, 0.118, 0.12, 0, 0.15);
-  addMesh(hg, new THREE.BoxGeometry(0.046, 0.034, 0.020), hairMat, 0.005, 0.128, 0.120, 0.12, 0, 0.02);
-  addMesh(hg, new THREE.BoxGeometry(0.042, 0.030, 0.020), hairMat, 0.050, 0.130, 0.118, 0.12, 0, -0.15);
 
-  // Clean-shaven sharp athletic jawline (NO facial hair at all!)
+  // 1. Skull cap and full voluminous top
+  addMesh(hg, new THREE.SphereGeometry(0.128, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat, 0, 0.118, -0.01);
+  const crown = addMesh(hg, new THREE.SphereGeometry(0.115, 14, 10), hairMat, 0, 0.165, 0.01, 0.10, 0, 0);
+  crown.scale.set(1.12, 0.75, 1.25);
+
+  // 2. Long layered bangs cascading down forehead, ALMOST COVERING THE EYES (eyes are at y = 0.096, z = 0.116)
+  // Left sweeping long strand (sweeps down across left eye to y ~ 0.092)
+  const strandL1 = addMesh(hg, new THREE.BoxGeometry(0.038, 0.084, 0.016), hairMat, -0.046, 0.120, 0.125, 0.22, 0.08, 0.18);
+  strandL1.scale.set(1.0, 1.0, 0.85);
+  // Center-left front fringe (reaching right over eye level at y ~ 0.096)
+  addMesh(hg, new THREE.BoxGeometry(0.034, 0.078, 0.016), hairMat, -0.018, 0.122, 0.128, 0.20, 0.04, 0.08);
+  // Center-right front fringe falling over brow/eye (y ~ 0.094)
+  addMesh(hg, new THREE.BoxGeometry(0.036, 0.080, 0.016), hairMat, 0.018, 0.120, 0.128, 0.20, -0.05, -0.06);
+  // Right sweeping long strand (almost covering right eye at y ~ 0.092)
+  const strandR2 = addMesh(hg, new THREE.BoxGeometry(0.040, 0.088, 0.016), hairMat, 0.052, 0.118, 0.124, 0.24, -0.10, -0.18);
+  strandR2.scale.set(1.0, 1.0, 0.85);
+
+  // 3. Long side locks sweeping down past ears framing the face
+  addMesh(hg, new THREE.BoxGeometry(0.024, 0.120, 0.065), hairMat, -0.118, 0.080, 0.030, 0.12, 0, 0.10);
+  addMesh(hg, new THREE.BoxGeometry(0.024, 0.120, 0.065), hairMat, 0.118, 0.080, 0.030, 0.12, 0, -0.10);
+  // Lower side curtain tufts falling toward jawline
+  addMesh(hg, new THREE.CylinderGeometry(0.014, 0.022, 0.10, 8), hairMat, -0.115, 0.035, 0.040, 0.15, 0, 0.12);
+  addMesh(hg, new THREE.CylinderGeometry(0.014, 0.022, 0.10, 8), hairMat, 0.115, 0.035, 0.040, 0.15, 0, -0.12);
+
+  // 4. Flowing back hair covering nape of neck
+  addMesh(hg, new THREE.BoxGeometry(0.185, 0.130, 0.065), hairMat, 0, 0.072, -0.095, -0.12, 0, 0);
+  addMesh(hg, new THREE.CylinderGeometry(0.035, 0.055, 0.12, 8), hairMat, 0, 0.018, -0.090, -0.18, 0, 0);
+
+  // Clean-shaven sharp athletic jawline (NO facial hair!)
   const cg = trackGrp(human, sp, 0, 0, 0);
   addMesh(cg, new THREE.TorusGeometry(0.082, 0.012, 6, 16), darkMat, 0, 0.44, 0, Math.PI / 2);
 
