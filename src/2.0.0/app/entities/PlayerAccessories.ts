@@ -413,6 +413,69 @@ function attachFullShortBeard(
   addMesh(g, new THREE.BoxGeometry(mW, 0.018, 0.016), hairMat, 0, 0.048, 0.122);
 }
 
+/**
+ * Back-of-head hair coverage down to neck level with stylized neckline triangles.
+ * Eliminates the "swimming cap / skullcap" appearance from behind.
+ */
+function attachBackHair(
+  head: THREE.Group,
+  human: Human,
+  hairMat: THREE.Material,
+  opts: {
+    length?: 'short' | 'medium' | 'long' | 'fade';
+    radius?: number;
+    triangleCount?: number;
+    yOffset?: number;
+  } = {}
+) {
+  const g = trackGrp(human, head, 0, 0, 0);
+  const r = opts.radius ?? 0.124;
+  const length = opts.length ?? 'medium';
+
+  // 1. Back-of-head occipital hemisphere (from phi = PI to 2*PI, covering z <= 0 down to neck)
+  const thetaLen = length === 'fade' ? Math.PI * 0.50 : length === 'long' ? Math.PI * 0.64 : Math.PI * 0.56;
+  addMesh(
+    g,
+    new THREE.SphereGeometry(r, 16, 12, Math.PI, Math.PI, Math.PI * 0.20, thetaLen),
+    hairMat,
+    0,
+    0.10 + (opts.yOffset ?? 0),
+    0
+  );
+
+  // 2. Nape wrap hugging transition between occiput and neck
+  const napeY = length === 'fade' ? 0.042 : length === 'long' ? 0.015 : 0.030;
+  const napeZ = length === 'fade' ? -0.096 : length === 'long' ? -0.105 : -0.100;
+  addMesh(g, new THREE.BoxGeometry(0.130, 0.038, 0.035), hairMat, 0, napeY + 0.014, napeZ);
+
+  // 3. Stylized triangular hair locks pointing down onto the nape of the neck
+  const count = opts.triangleCount ?? 5;
+  const triGeo = new THREE.ConeGeometry(0.015, 0.036, 3);
+  triGeo.rotateX(Math.PI * 0.90);
+
+  if (count === 3) {
+    const coords: [number, number, number, number][] = [
+      [0, napeY, napeZ - 0.004, 0],
+      [-0.030, napeY + 0.006, napeZ + 0.008, -0.18],
+      [0.030, napeY + 0.006, napeZ + 0.008, 0.18],
+    ];
+    for (const [tx, ty, tz, rz] of coords) {
+      addMesh(g, triGeo, hairMat, tx, ty, tz, 0, 0, rz);
+    }
+  } else {
+    const coords: [number, number, number, number][] = [
+      [0, napeY - 0.002, napeZ - 0.004, 0],
+      [-0.026, napeY + 0.003, napeZ + 0.003, -0.14],
+      [0.026, napeY + 0.003, napeZ + 0.003, 0.14],
+      [-0.052, napeY + 0.010, napeZ + 0.014, -0.28],
+      [0.052, napeY + 0.010, napeZ + 0.014, 0.28],
+    ];
+    for (const [tx, ty, tz, rz] of coords) {
+      addMesh(g, triGeo, hairMat, tx, ty, tz, 0, 0, rz);
+    }
+  }
+}
+
 function attachPoloCollar(spine: THREE.Group, human: Human, collarColor: number | THREE.Material) {
   const g = trackGrp(human, spine, 0, 0, 0);
   const colMat =
@@ -496,6 +559,7 @@ export function applyAmrit(human: Human) {
   addMesh(hg, new THREE.BoxGeometry(0.054, 0.038, 0.065), hairMat, -0.048, 0.120, 0.086, 0.12, 0, 0.18);
   addMesh(hg, new THREE.BoxGeometry(0.018, 0.055, 0.032), hairMat, -0.124, 0.08, 0.02);
   addMesh(hg, new THREE.BoxGeometry(0.018, 0.055, 0.032), hairMat, 0.124, 0.08, 0.02);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Mustache + chin goatee
   attachMustache(hd, human, hairMat, 0.086, 0.024, 0.024);
@@ -528,6 +592,7 @@ export function applyDarren(human: Human) {
   const hg = trackGrp(human, hd, 0, 0, 0);
   addMesh(hg, new THREE.SphereGeometry(0.124, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.38), hairMat, 0, 0.124, 0);
   addMesh(hg, new THREE.BoxGeometry(0.18, 0.025, 0.15), hairMat, 0, 0.138, 0.01);
+  attachBackHair(hd, human, hairMat, { length: 'fade' });
 
   // Full heavy beard of small length cleanly wrapping jawline, chin, and mustache with ZERO eye intrusion
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.092, chinW: 0.062, jawThickness: 0.024 });
@@ -587,6 +652,7 @@ export function applyMaverick(human: Human) {
   for (const [cx, cy, cz] of curlOffsets) {
     addMesh(hg, new THREE.SphereGeometry(0.022, 6, 6), hairMat, cx, cy, cz);
   }
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Chest accessories: neckband earphones with dangling cords & earbuds + red/white jersey print
   const cg = trackGrp(human, sp, 0, 0, 0);
@@ -631,6 +697,7 @@ export function applyMelroy(human: Human) {
   // Flowing rear locks reaching past neck onto back of shirt
   addMesh(hg, new THREE.BoxGeometry(0.19, 0.26, 0.07), hairMat, 0, -0.02, -0.115, -0.15);
   addMesh(hg, new THREE.CylinderGeometry(0.045, 0.065, 0.22, 8), hairMat, 0, -0.11, -0.11, -0.2);
+  attachBackHair(hd, human, hairMat, { length: 'long' });
 
   // Goatee & mustache
   attachMustache(hd, human, hairMat, 0.086, 0.024, 0.024);
@@ -660,7 +727,7 @@ export function applyNeeraj(human: Human) {
   addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.124, 0);
   addMesh(hg, new THREE.BoxGeometry(0.055, 0.052, 0.035), hairMat, -0.068, 0.115, 0.108, 0.05, 0.20, 0.22);
   addMesh(hg, new THREE.BoxGeometry(0.055, 0.052, 0.035), hairMat, 0.068, 0.115, 0.108, 0.05, -0.20, -0.22);
-  addMesh(hg, new THREE.BoxGeometry(0.16, 0.08, 0.06), hairMat, 0, 0.08, -0.09);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Neat, thin, trimmed youthful mustache matching his IRL photo (clean, no droop)
   const mg = trackGrp(human, hd, 0, 0.050, 0.122);
@@ -716,6 +783,7 @@ export function applyNihal(human: Human) {
   // 6. Smooth tapered side fades
   addMesh(hg, new THREE.CylinderGeometry(0.024, 0.032, 0.08, 8), hairMat, -0.118, 0.105, 0.01);
   addMesh(hg, new THREE.CylinderGeometry(0.024, 0.032, 0.08, 8), hairMat, 0.118, 0.105, 0.01);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Full beard of small length like his IRL photo (connected sideburns, jawline, chin, and mustache)
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.056, jawThickness: 0.022 });
@@ -744,6 +812,7 @@ export function applyOm(human: Human) {
     const cz = Math.sin(a) * 0.08;
     addMesh(hg, new THREE.SphereGeometry(0.038, 6, 6), hairMat, cx, 0.160, cz);
   }
+  attachBackHair(hd, human, hairMat, { length: 'medium', radius: 0.138 });
 
   // Dark-rimmed rectangular spectacles with clear lenses
   attachSpectacles(hd, human, darkMat, false);
@@ -776,6 +845,7 @@ export function applyPrabhakar(human: Human) {
   addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.120, 0);
   addMesh(hg, new THREE.BoxGeometry(0.16, 0.038, 0.16), hairMat, 0.025, 0.138, 0.01, 0, 0, -0.12);
   addMesh(hg, new THREE.BoxGeometry(0.012, 0.025, 0.15), darkMat, -0.055, 0.138, 0.01);
+  attachBackHair(hd, human, hairMat, { length: 'fade' });
 
   // Clean-shaven executive face - completely NO facial hair matching his IRL photo
 
@@ -811,6 +881,7 @@ export function applyPradeep(human: Human) {
   addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.122, 0);
   addMesh(hg, new THREE.CylinderGeometry(0.13, 0.135, 0.065, 14), hairMat, 0, 0.136, -0.02, -0.15);
   addMesh(hg, new THREE.BoxGeometry(0.16, 0.038, 0.14), hairMat, 0, 0.138, 0.01);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Thick, classic horizontal mustache (defining feature)
   attachMustache(hd, human, hairMat, 0.112, 0.035, 0.032);
@@ -841,10 +912,8 @@ export function applyPrasad(human: Human) {
   // Short thin top crop shifted back to leave receding forehead bare
   addMesh(hg, new THREE.SphereGeometry(0.123, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), hairMat, 0, 0.124, -0.02);
   addMesh(hg, new THREE.BoxGeometry(0.16, 0.022, 0.12), hairMat, 0, 0.136, -0.02);
-  // Back & sides of head (horseshoe coverage hugging occipital bone and sides behind ears)
-  addMesh(hg, new THREE.BoxGeometry(0.18, 0.08, 0.05), hairMat, 0, 0.075, -0.095);
-  addMesh(hg, new THREE.BoxGeometry(0.016, 0.06, 0.11), hairMat, -0.116, 0.088, -0.025);
-  addMesh(hg, new THREE.BoxGeometry(0.016, 0.06, 0.11), hairMat, 0.116, 0.088, -0.025);
+  // Smooth horseshoe coverage down to neck level with neckline triangles
+  attachBackHair(hd, human, hairMat, { length: 'fade' });
 
   // Full beard of small length cleanly wrapping jawline, chin, and mustache like IRL photo
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.058, jawThickness: 0.022 });
@@ -879,10 +948,10 @@ export function applyRalph(human: Human) {
   addMesh(hg, new THREE.BoxGeometry(0.162, 0.036, 0.155), hairMat, 0, 0.218, 0.005);
   // Crisp front hairline above forehead
   addMesh(hg, new THREE.BoxGeometry(0.140, 0.024, 0.028), hairMat, 0, 0.198, 0.082, 0.15, 0, 0);
-  // Faded sides & back
+  // Faded sides & back down to neck with neckline triangles
   addMesh(hg, new THREE.BoxGeometry(0.016, 0.085, 0.14), hairMat, -0.118, 0.125, -0.01);
   addMesh(hg, new THREE.BoxGeometry(0.016, 0.085, 0.14), hairMat, 0.118, 0.125, -0.01);
-  addMesh(hg, new THREE.BoxGeometry(0.18, 0.09, 0.045), hairMat, 0, 0.115, -0.095);
+  attachBackHair(hd, human, hairMat, { length: 'fade' });
 
   // Small tight beard along jawline & mustache, NO GOATEE (clean chin)
   attachFullShortBeard(hd, human, hairMat, {
@@ -918,6 +987,7 @@ export function applySahil(human: Human) {
   for (const [sx, sz] of [[-0.035, -0.01], [0.035, -0.01], [0, -0.03], [0, 0.01]]) {
     addMesh(hg, new THREE.ConeGeometry(0.025, 0.045, 5), hairMat, sx, 0.158, sz, 0.15, 0, sx * 1.5);
   }
+  attachBackHair(hd, human, hairMat, { length: 'fade' });
 
   // Subtle neat mustache, clean chin
   attachMustache(hd, human, hairMat, 0.072, 0.016, 0.016);
@@ -972,6 +1042,7 @@ export function applyShubham(human: Human) {
   // 4. Flowing back hair covering nape of neck
   addMesh(hg, new THREE.BoxGeometry(0.185, 0.130, 0.065), hairMat, 0, 0.072, -0.095, -0.12, 0, 0);
   addMesh(hg, new THREE.CylinderGeometry(0.035, 0.055, 0.12, 8), hairMat, 0, 0.018, -0.090, -0.18, 0, 0);
+  attachBackHair(hd, human, hairMat, { length: 'long' });
 
   // Clean-shaven sharp athletic jawline (NO facial hair!)
   const cg = trackGrp(human, sp, 0, 0, 0);
@@ -1002,6 +1073,7 @@ export function applySweenal(human: Human) {
   const hg = trackGrp(human, hd, 0, 0, 0);
   addMesh(hg, new THREE.SphereGeometry(0.134, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), hairMat, 0, 0.124, 0);
   addMesh(hg, new THREE.BoxGeometry(0.165, 0.052, 0.155), hairMat, 0, 0.144, 0.015, 0.06);
+  attachBackHair(hd, human, hairMat, { length: 'medium', radius: 0.132 });
 
   // Trimmed mustache & goatee chin stubble
   attachMustache(hd, human, hairMat, 0.084, 0.024, 0.024);
@@ -1039,6 +1111,7 @@ export function applySweeten(human: Human) {
   // SIGNATURE SILVER-WHITE STREAK: High contrast on front-left parting!
   const streakMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
   addMesh(hg, new THREE.BoxGeometry(0.052, 0.068, 0.042), streakMat, -0.048, 0.122, 0.114, 0.1, 0, 0.24);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Full connected neat chinstrap beard & mustache (connecting along jaw and chin)
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.082, chinW: 0.052, jawThickness: 0.018 });
@@ -1070,6 +1143,7 @@ export function applyTravis(human: Human) {
   addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.122, 0);
   addMesh(hg, new THREE.BoxGeometry(0.165, 0.052, 0.155), hairMat, 0, 0.144, 0.02, 0.1);
   addMesh(hg, new THREE.BoxGeometry(0.12, 0.052, 0.065), hairMat, 0, 0.118, 0.098, 0.18);
+  attachBackHair(hd, human, hairMat, { length: 'medium' });
 
   // Modern silver/clear rectangular spectacles with clear lenses
   attachSpectacles(hd, human, metalSilverMat, false);

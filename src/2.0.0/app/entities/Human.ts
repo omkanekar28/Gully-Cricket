@@ -131,7 +131,7 @@ export class Human {
     const hd = addGrp('head', nk, 0, 0.1, 0);
     addMesh(new THREE.SphereGeometry(0.12, 14, 12), this.skinMat, hd, 0, 0.1, 0);
 
-    // Hair / Cap
+    // Hair / Cap with full back-of-head coverage down to neck
     this.hairMesh = addMesh(
       new THREE.SphereGeometry(0.125, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
       this.hairMat,
@@ -140,6 +140,32 @@ export class Human {
       0.12,
       0
     );
+    // Back-of-head hemisphere reaching down to neck (phi = PI..2PI)
+    const backHair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.124, 14, 10, Math.PI, Math.PI, Math.PI * 0.20, Math.PI * 0.56),
+      this.hairMat
+    );
+    backHair.position.set(0, -0.02, 0);
+    backHair.castShadow = true;
+    this.hairMesh.add(backHair);
+
+    // Stylized triangular hair locks at neckline
+    const triGeo = new THREE.ConeGeometry(0.015, 0.036, 3);
+    triGeo.rotateX(Math.PI * 0.90);
+    const triCoords: [number, number, number, number][] = [
+      [0, -0.090, -0.104, 0],
+      [-0.026, -0.088, -0.098, -0.14],
+      [0.026, -0.088, -0.098, 0.14],
+      [-0.050, -0.082, -0.086, -0.28],
+      [0.050, -0.082, -0.086, 0.28],
+    ];
+    for (const [tx, ty, tz, rz] of triCoords) {
+      const tri = new THREE.Mesh(triGeo, this.hairMat);
+      tri.position.set(tx, ty, tz);
+      tri.rotation.z = rz;
+      tri.castShadow = true;
+      this.hairMesh.add(tri);
+    }
 
     // Arms & Legs
     for (const [side, s] of [['l', 1], ['r', -1]] as const) {
