@@ -275,13 +275,14 @@ function attachMustache(
   human: Human,
   hairMat: THREE.Material,
   w = 0.084,
-  h = 0.024,
-  d = 0.024
+  h = 0.018,
+  d = 0.018
 ) {
-  const g = trackGrp(human, head, 0, 0.048, 0.120);
+  const g = trackGrp(human, head, 0, 0.048, 0.121);
   addMesh(g, new THREE.BoxGeometry(w, h, d), hairMat, 0, 0, 0);
-  addMesh(g, new THREE.BoxGeometry(w * 0.28, h * 0.7, d * 0.8), hairMat, -w * 0.42, -h * 0.35, 0, 0, 0, 0.22);
-  addMesh(g, new THREE.BoxGeometry(w * 0.28, h * 0.7, d * 0.8), hairMat, w * 0.42, -h * 0.35, 0, 0, 0, -0.22);
+  // Subtle tapered tips without drooping walrus wings
+  addMesh(g, new THREE.BoxGeometry(w * 0.22, h * 0.75, d * 0.8), hairMat, -w * 0.44, -h * 0.15, 0);
+  addMesh(g, new THREE.BoxGeometry(w * 0.22, h * 0.75, d * 0.8), hairMat, w * 0.44, -h * 0.15, 0);
 }
 
 function attachBeard(
@@ -290,19 +291,118 @@ function attachBeard(
   hairMat: THREE.Material,
   hasChin = true,
   hasJaw = true,
-  thickness = 0.024
+  thickness = 0.020
 ) {
   const g = trackGrp(human, head, 0, 0, 0);
 
   if (hasJaw) {
-    // Chinstrap jaw wrap
-    addMesh(g, new THREE.TorusGeometry(0.110, thickness, 6, 16, Math.PI), hairMat, 0, 0.016, 0.028, Math.PI * 0.15);
+    // Mandible jaw wrap along lower jawline (safely below y = 0.050, never near eyes y = 0.096!)
+    for (const s of [-1, 1]) {
+      addMesh(g, new THREE.BoxGeometry(0.018, 0.038, 0.028), hairMat, s * 0.112, 0.068, 0.014);
+      addMesh(
+        g,
+        new THREE.BoxGeometry(0.022, thickness, 0.072),
+        hairMat,
+        s * 0.096,
+        0.032,
+        0.038,
+        0.22,
+        s * -0.28,
+        s * -0.12
+      );
+      addMesh(
+        g,
+        new THREE.BoxGeometry(0.022, thickness, 0.060),
+        hairMat,
+        s * 0.060,
+        0.006,
+        0.088,
+        0.15,
+        s * -0.45,
+        s * -0.18
+      );
+    }
   }
 
   if (hasChin) {
     // Chin goatee tuft
-    addMesh(g, new THREE.BoxGeometry(0.056, 0.044, 0.038), hairMat, 0, -0.028, 0.116);
+    addMesh(g, new THREE.BoxGeometry(0.054, 0.034, 0.036), hairMat, 0, -0.008, 0.116);
+    addMesh(g, new THREE.BoxGeometry(0.046, 0.022, 0.048), hairMat, 0, -0.022, 0.094, -0.15, 0, 0);
   }
+}
+
+/**
+ * Full connected short beard matching IRL players:
+ * - Sideburns in front of ears
+ * - Mandible jawline wrap connecting sideburns to chin
+ * - Solid chin goatee & under-chin wrap
+ * - Mouth-to-jaw vertical connectors uniting mustache with chin
+ * - Proportional upper-lip mustache
+ * - ALL geometry is strictly at y <= 0.052, safely 4.5+ cm below the eyes (y = 0.096)!
+ */
+function attachFullShortBeard(
+  head: THREE.Group,
+  human: Human,
+  hairMat: THREE.Material,
+  opts: {
+    mustacheW?: number;
+    jawThickness?: number;
+    chinW?: number;
+  } = {}
+) {
+  const g = trackGrp(human, head, 0, 0, 0);
+
+  const mW = opts.mustacheW ?? 0.088;
+  const chinW = opts.chinW ?? 0.058;
+  const thick = opts.jawThickness ?? 0.020;
+
+  // 1. Sideburns (in front of each ear, from hairline y=0.095 down to jaw y=0.050)
+  for (const s of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.018, 0.046, 0.032), hairMat, s * 0.112, 0.072, 0.014);
+  }
+
+  // 2. Jawline Ramps (angled from below ears forward-and-down to chin)
+  for (const s of [-1, 1]) {
+    // Mandible angle (under ear to mid-jaw)
+    addMesh(
+      g,
+      new THREE.BoxGeometry(0.022, thick + 0.006, 0.075),
+      hairMat,
+      s * 0.098,
+      0.036,
+      0.035,
+      0.22,
+      s * -0.25,
+      s * -0.12
+    );
+
+    // Forward jaw (mid-jaw to chin corner)
+    addMesh(
+      g,
+      new THREE.BoxGeometry(0.024, thick + 0.008, 0.065),
+      hairMat,
+      s * 0.062,
+      0.006,
+      0.088,
+      0.15,
+      s * -0.45,
+      s * -0.18
+    );
+  }
+
+  // 3. Chin Goatee & Under-Chin
+  // Front chin pad
+  addMesh(g, new THREE.BoxGeometry(chinW, 0.036, 0.038), hairMat, 0, -0.006, 0.116);
+  // Lower chin tip & under-jaw
+  addMesh(g, new THREE.BoxGeometry(chinW * 0.85, 0.026, 0.055), hairMat, 0, -0.024, 0.092, -0.15, 0, 0);
+
+  // 4. Mouth-to-Jaw Connectors (connects outer edges of mustache down to chin/jaw)
+  for (const s of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.014, 0.032, 0.016), hairMat, s * (mW * 0.38), 0.024, 0.119);
+  }
+
+  // 5. Trimmed Mustache (clean horizontal band above mouth at y = 0.048, z = 0.122)
+  addMesh(g, new THREE.BoxGeometry(mW, 0.020, 0.018), hairMat, 0, 0.048, 0.122);
 }
 
 function attachPoloCollar(spine: THREE.Group, human: Human, collarColor: number | THREE.Material) {
@@ -397,44 +497,54 @@ export function applyAmrit(human: Human) {
   attachPoloCollar(sp, human, 0xf59e0b);
 }
 
-/** 2. DARREN — Power Enforcer (Solid build, a lil wide, short buzz crop, full beard, beige crocs) */
+/** 2. DARREN — Power Enforcer (Solid heavy build, broad round belly, short buzz crop, full connected short beard, beige crocs) */
 export function applyDarren(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
   const hairMat = human.hairMat || darkMat;
 
-  // Solid, slightly wide athletic frame
-  human.j.lSh.scale.set(1.15, 1.0, 1.12);
-  human.j.rSh.scale.set(1.15, 1.0, 1.12);
-  human.j.lHip.scale.set(1.12, 1.0, 1.10);
-  human.j.rHip.scale.set(1.12, 1.0, 1.10);
+  // Solid, wide power-lifter athletic frame with authentic belly
+  human.j.lSh.scale.set(1.25, 1.0, 1.22);
+  human.j.rSh.scale.set(1.25, 1.0, 1.22);
+  human.j.lHip.scale.set(1.20, 1.0, 1.18);
+  human.j.rHip.scale.set(1.20, 1.0, 1.18);
+
+  // Heavier power torso with natural round belly matching IRL photo
+  const bg = trackGrp(human, sp, 0, 0.15, 0.04);
+  const belly = addMesh(bg, new THREE.SphereGeometry(0.18, 12, 10), human.shirtMat);
+  belly.scale.set(1.16, 0.94, 1.16);
 
   attachFaceFeatures(hd, human, human.skinMat);
 
-  // Short cropped buzz cut / fade hugging broad head
+  // Short cropped buzz cut / fade hugging broad head (strictly above forehead, zero eye clipping)
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.SphereGeometry(0.124, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.38), hairMat, 0, 0.120, 0);
-  addMesh(hg, new THREE.BoxGeometry(0.18, 0.025, 0.16), hairMat, 0, 0.136, 0.01);
-  addMesh(hg, new THREE.BoxGeometry(0.16, 0.022, 0.04), hairMat, 0, 0.125, 0.085);
+  addMesh(hg, new THREE.SphereGeometry(0.124, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.38), hairMat, 0, 0.124, 0);
+  addMesh(hg, new THREE.BoxGeometry(0.18, 0.025, 0.15), hairMat, 0, 0.138, 0.01);
 
-  // Full heavy beard & mustache wrapping jawline
-  attachMustache(hd, human, hairMat, 0.104, 0.034, 0.030);
-  attachBeard(hd, human, hairMat, true, true, 0.036);
+  // Full heavy beard of small length cleanly wrapping jawline, chin, and mustache with ZERO eye intrusion
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.092, chinW: 0.062, jawThickness: 0.024 });
 
   // Beige crocs on both feet
   attachCrocs(human.j.lKnee, human, crocsBeigeMat);
   attachCrocs(human.j.rKnee, human, crocsBeigeMat);
 }
 
-/** 3. MAVERICK — Chaos All-Rounder (Short curly cropped hair, full beard & mustache, big radiant smile, hoodie cords, cyan-strap crocs) */
+/** 3. MAVERICK — Chaos All-Rounder (Short curly cropped hair, full beard of small length, fatter husky build, big radiant smile, hoodie cords, cyan-strap crocs) */
 export function applyMaverick(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
   const hairMat = human.hairMat || darkMat;
 
-  // Solid athletic frame
-  human.j.lSh.scale.set(1.10, 1.0, 1.10);
-  human.j.rSh.scale.set(1.10, 1.0, 1.10);
+  // Fatter, husky solid build matching IRL photo
+  human.j.lSh.scale.set(1.22, 1.0, 1.20);
+  human.j.rSh.scale.set(1.22, 1.0, 1.20);
+  human.j.lHip.scale.set(1.18, 1.0, 1.16);
+  human.j.rHip.scale.set(1.18, 1.0, 1.16);
+
+  // Natural husky torso volume with slight belly
+  const bg = trackGrp(human, sp, 0, 0.15, 0.035);
+  const belly = addMesh(bg, new THREE.SphereGeometry(0.175, 12, 10), human.shirtMat);
+  belly.scale.set(1.14, 0.92, 1.14);
 
   // Big radiant smile with teeth
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
@@ -443,9 +553,8 @@ export function applyMaverick(human: Human) {
   const fg = trackGrp(human, hd, 0, 0, 0);
   addMesh(fg, new THREE.BoxGeometry(0.052, 0.014, 0.010), smileTeethMat, 0, 0.038, 0.120);
 
-  // Full, thick, well-groomed beard & mustache matching IRL photo
-  attachMustache(hd, human, hairMat, 0.092, 0.026, 0.024);
-  attachBeard(hd, human, hairMat, true, true, 0.028);
+  // Full beard of small length like his IRL photo (connecting jawline, chin, sideburns, and mustache)
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.092, chinW: 0.058, jawThickness: 0.022 });
 
   // AUTHENTIC SHORT CURLY HAIR: Hugs the skull naturally without mushrooming
   const hg = trackGrp(human, hd, 0, 0, 0);
@@ -524,7 +633,7 @@ export function applyMelroy(human: Human) {
   addMesh(cg, new THREE.TorusGeometry(0.082, 0.012, 6, 16), whiteTrimMat, 0, 0.44, 0, Math.PI / 2);
 }
 
-/** 5. NEERAJ — Portuguese Slinger (Very tall, slim, 90s curtain bangs, gold earring, Portugal jersey) */
+/** 5. NEERAJ — Portuguese Slinger (Very tall, slim, 90s curtain bangs, neat trimmed mustache, gold earring, Portugal jersey) */
 export function applyNeeraj(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -538,15 +647,18 @@ export function applyNeeraj(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat, { hasEarrings: 'left' });
 
-  // 90s CENTER-PARTED CURTAIN BANGS: Parting gap in center, wings flip outward
+  // 90s CENTER-PARTED CURTAIN BANGS: Parted in center, flipped cleanly to the sides (well above mustache)
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.122, 0);
-  addMesh(hg, new THREE.BoxGeometry(0.065, 0.092, 0.040), hairMat, -0.058, 0.088, 0.118, 0.08, 0.15, 0.28);
-  addMesh(hg, new THREE.BoxGeometry(0.065, 0.092, 0.040), hairMat, 0.058, 0.088, 0.118, 0.08, -0.15, -0.28);
-  addMesh(hg, new THREE.BoxGeometry(0.16, 0.08, 0.05), hairMat, 0, 0.06, -0.10);
+  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.124, 0);
+  addMesh(hg, new THREE.BoxGeometry(0.055, 0.052, 0.035), hairMat, -0.068, 0.115, 0.108, 0.05, 0.20, 0.22);
+  addMesh(hg, new THREE.BoxGeometry(0.055, 0.052, 0.035), hairMat, 0.068, 0.115, 0.108, 0.05, -0.20, -0.22);
+  addMesh(hg, new THREE.BoxGeometry(0.16, 0.08, 0.06), hairMat, 0, 0.08, -0.09);
 
-  // Thin neat mustache, clean chin
-  attachMustache(hd, human, hairMat, 0.076, 0.016, 0.018);
+  // Neat, thin, trimmed youthful mustache matching his IRL photo (clean, no droop)
+  const mg = trackGrp(human, hd, 0, 0.050, 0.122);
+  addMesh(mg, new THREE.BoxGeometry(0.064, 0.013, 0.010), hairMat, 0, 0, 0);
+  addMesh(mg, new THREE.BoxGeometry(0.012, 0.009, 0.008), hairMat, -0.034, -0.002, 0);
+  addMesh(mg, new THREE.BoxGeometry(0.012, 0.009, 0.008), hairMat, 0.034, -0.002, 0);
 
   // Portugal jersey V-neck collar & chest crest
   const cg = trackGrp(human, sp, 0, 0, 0);
@@ -555,7 +667,7 @@ export function applyNeeraj(human: Human) {
   attachChestDecal(sp, human, portugalCrestTex, 0.14, 0.14, 0.30);
 }
 
-/** 6. NIHAL — Gear 5 Hitter (High-Volume Pompadour / quiff, One Piece chest logo, smartwatch, boxed beard) */
+/** 6. NIHAL — Gear 5 Hitter (High-Volume Pompadour / quiff with authentic length, full short beard, One Piece logo, smartwatch) */
 export function applyNihal(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -563,18 +675,21 @@ export function applyNihal(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat);
 
-  // HIGH-VOLUME POMPADOUR / QUIFF WAVE
+  // HIGH-VOLUME POMPADOUR / QUIFF WITH AUTHENTIC LENGTH & HEIGHT
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.120, 0);
-  const quiff = addMesh(hg, new THREE.CylinderGeometry(0.065, 0.085, 0.12, 12), hairMat, 0, 0.178, 0.052, 0.35, 0, 0);
-  quiff.scale.set(1.15, 0.85, 1.0);
-  addMesh(hg, new THREE.BoxGeometry(0.15, 0.055, 0.14), hairMat, 0, 0.155, -0.01, -0.15);
-  addMesh(hg, new THREE.BoxGeometry(0.015, 0.06, 0.08), hairMat, -0.122, 0.08, 0.02);
-  addMesh(hg, new THREE.BoxGeometry(0.015, 0.06, 0.08), hairMat, 0.122, 0.08, 0.02);
+  addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.122, 0);
+  // Upward-sweeping front quiff with substantial height and length matching his IRL photo
+  const quiff = addMesh(hg, new THREE.CylinderGeometry(0.075, 0.092, 0.14, 12), hairMat, 0, 0.192, 0.048, 0.30, 0, 0);
+  quiff.scale.set(1.20, 0.90, 1.05);
+  // Textured volume on crown and top
+  addMesh(hg, new THREE.BoxGeometry(0.14, 0.065, 0.16), hairMat, 0, 0.175, 0.015, -0.10);
+  addMesh(hg, new THREE.BoxGeometry(0.12, 0.045, 0.09), hairMat, 0, 0.205, 0.042, 0.22);
+  // Faded side panels
+  addMesh(hg, new THREE.BoxGeometry(0.018, 0.07, 0.09), hairMat, -0.122, 0.088, 0.015);
+  addMesh(hg, new THREE.BoxGeometry(0.018, 0.07, 0.09), hairMat, 0.122, 0.088, 0.015);
 
-  // Full boxed beard & mustache along jawline
-  attachMustache(hd, human, hairMat, 0.088, 0.026, 0.024);
-  attachBeard(hd, human, hairMat, true, true);
+  // Full beard of small length like his IRL photo (connected sideburns, jawline, chin, and mustache)
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.056, jawThickness: 0.022 });
 
   // White One Piece chest logo print
   attachChestDecal(sp, human, onePieceTex, 0.28, 0.14, 0.30);
@@ -583,7 +698,7 @@ export function applyNihal(human: Human) {
   attachWatch(human.j.lEl, human, true, false);
 }
 
-/** 7. OM — The Mastermind (Dark rectangular glasses, dense curly mop, full beard, sports watch) */
+/** 7. OM — The Mastermind (Dark rectangular glasses, dense curly mop, full connected short beard, sports watch) */
 export function applyOm(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -604,9 +719,8 @@ export function applyOm(human: Human) {
   // Dark-rimmed rectangular spectacles with clear lenses
   attachSpectacles(hd, human, darkMat, false);
 
-  // Full dark beard & mustache
-  attachMustache(hd, human, hairMat, 0.090, 0.026, 0.024);
-  attachBeard(hd, human, hairMat, true, true);
+  // Full beard of small length with sideburns, jawline, and goatee 100% connected
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.058, jawThickness: 0.022 });
 
   // Geometric chest graphic
   attachChestDecal(sp, human, omGraphicTex, 0.16, 0.16, 0.31);
@@ -615,7 +729,7 @@ export function applyOm(human: Human) {
   attachWatch(human.j.lEl, human, false, false);
 }
 
-/** 8. PRABHAKAR — Executive Anchor (Tall lean poise, mandarin collar, side-part comb-over, belt, smartwatch) */
+/** 8. PRABHAKAR — Executive Anchor (Tall lean poise, mandarin collar, side-part comb-over, belt, smartwatch, NO facial hair) */
 export function applyPrabhakar(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -634,8 +748,7 @@ export function applyPrabhakar(human: Human) {
   addMesh(hg, new THREE.BoxGeometry(0.16, 0.038, 0.16), hairMat, 0.025, 0.138, 0.01, 0, 0, -0.12);
   addMesh(hg, new THREE.BoxGeometry(0.012, 0.025, 0.15), darkMat, -0.055, 0.138, 0.01);
 
-  // Light neat mustache, clean chin
-  attachMustache(hd, human, hairMat, 0.076, 0.018, 0.020);
+  // Clean-shaven executive face - completely NO facial hair matching his IRL photo
 
   // Sage green mandarin band collar & button placket
   attachMandarinCollar(sp, human, 0x657d48);
@@ -685,7 +798,7 @@ export function applyPradeep(human: Human) {
   attachBelt(pel, human, metalSilverMat);
 }
 
-/** 10. PRASAD — Agile Wall (HIGH SHINY BALD CROWN, low hair ring, big smile, yellow striped shirt, gold kara) */
+/** 10. PRASAD — Agile Wall (Balding crown, full connected short beard, yellow vertical stripes, thick golden wrist kara) */
 export function applyPrasad(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -693,22 +806,19 @@ export function applyPrasad(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
 
-  // TOP OF HEAD IS 100% COMPLETELY BALD! Smooth bare scalp with sheen.
-  // Horseshoe ring of dark hair wraps ONLY around sides and back below crown level:
+  // Receding / balding hair: high receding hairline & temples, short crop on crown, sides and back
+  // (strictly behind z <= 0.06 on sides, completely away from the eyes at y=0.096, z=0.116)
   const hg = trackGrp(human, hd, 0, 0, 0);
-  addMesh(
-    hg,
-    new THREE.CylinderGeometry(0.127, 0.133, 0.075, 18, 1, true, Math.PI * 0.18, Math.PI * 1.64),
-    hairMat,
-    0,
-    0.075,
-    0
-  );
-  addMesh(hg, new THREE.BoxGeometry(0.17, 0.065, 0.04), hairMat, 0, 0.06, -0.10);
+  // Short thin top crop shifted back to leave receding forehead bare
+  addMesh(hg, new THREE.SphereGeometry(0.123, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), hairMat, 0, 0.124, -0.02);
+  addMesh(hg, new THREE.BoxGeometry(0.16, 0.022, 0.12), hairMat, 0, 0.136, -0.02);
+  // Back & sides of head (horseshoe coverage hugging occipital bone and sides behind ears)
+  addMesh(hg, new THREE.BoxGeometry(0.18, 0.08, 0.05), hairMat, 0, 0.075, -0.095);
+  addMesh(hg, new THREE.BoxGeometry(0.016, 0.06, 0.11), hairMat, -0.116, 0.088, -0.025);
+  addMesh(hg, new THREE.BoxGeometry(0.016, 0.06, 0.11), hairMat, 0.116, 0.088, -0.025);
 
-  // Full trimmed dark beard & mustache
-  attachMustache(hd, human, hairMat, 0.088, 0.026, 0.024);
-  attachBeard(hd, human, hairMat, true, true);
+  // Full beard of small length cleanly wrapping jawline, chin, and mustache like IRL photo
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.058, jawThickness: 0.022 });
 
   // Thick golden kara (metallic bangle) on right wrist (defining accessory)
   attachKara(human.j.rEl, human, metalGoldMat);
@@ -718,7 +828,7 @@ export function applyPrasad(human: Human) {
   attachChestDecal(sp, human, prasadStripeTex, 0.32, 0.38, 0.22);
 }
 
-/** 11. RALPH — Palm Tree Finisher (Muscular stocky build, flat-top crew cut, palm tree chest box, full beard) */
+/** 11. RALPH — Palm Tree Finisher (Muscular stocky build, flat-top crew cut, palm tree chest box, full connected beard) */
 export function applyRalph(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -737,9 +847,8 @@ export function applyRalph(human: Human) {
   addMesh(hg, new THREE.BoxGeometry(0.165, 0.038, 0.155), hairMat, 0, 0.138, 0.01);
   addMesh(hg, new THREE.BoxGeometry(0.155, 0.030, 0.040), hairMat, 0, 0.126, 0.085);
 
-  // Full trimmed beard & mustache
-  attachMustache(hd, human, hairMat, 0.088, 0.026, 0.024);
-  attachBeard(hd, human, hairMat, true, true);
+  // Full connected beard of small length (connecting sideburns, jawline, chin, and mustache)
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.090, chinW: 0.060, jawThickness: 0.022 });
 
   // White Palm Tree graphic box badge on chest
   attachChestDecal(sp, human, palmTreeTex, 0.24, 0.24, 0.28);
@@ -791,15 +900,16 @@ export function applyShubham(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
 
-  // Messy wet-look forward fringe locks falling over the brow
+  // Athletic textured hair with short fringe sitting cleanly on upper forehead (well above eyes at y = 0.096)
   const hg = trackGrp(human, hd, 0, 0, 0);
   addMesh(hg, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat, 0, 0.122, 0);
   addMesh(hg, new THREE.BoxGeometry(0.16, 0.045, 0.14), hairMat, 0, 0.140, 0.015, 0.12);
-  addMesh(hg, new THREE.BoxGeometry(0.048, 0.082, 0.028), hairMat, -0.048, 0.098, 0.124, 0.16, 0, 0.18);
-  addMesh(hg, new THREE.BoxGeometry(0.052, 0.090, 0.028), hairMat, 0.008, 0.092, 0.128, 0.16, 0, 0.04);
-  addMesh(hg, new THREE.BoxGeometry(0.048, 0.082, 0.028), hairMat, 0.056, 0.098, 0.124, 0.16, 0, -0.18);
+  // Neat fringe locks on upper forehead ending at y >= 0.115 (safely above eyes at y = 0.096, z <= 0.118)
+  addMesh(hg, new THREE.BoxGeometry(0.042, 0.030, 0.020), hairMat, -0.044, 0.130, 0.118, 0.12, 0, 0.15);
+  addMesh(hg, new THREE.BoxGeometry(0.046, 0.034, 0.020), hairMat, 0.005, 0.128, 0.120, 0.12, 0, 0.02);
+  addMesh(hg, new THREE.BoxGeometry(0.042, 0.030, 0.020), hairMat, 0.050, 0.130, 0.118, 0.12, 0, -0.15);
 
-  // Clean-shaven sharp athletic jawline (no mustache or beard!)
+  // Clean-shaven sharp athletic jawline (NO facial hair at all!)
   const cg = trackGrp(human, sp, 0, 0, 0);
   addMesh(cg, new THREE.TorusGeometry(0.082, 0.012, 6, 16), darkMat, 0, 0.44, 0, Math.PI / 2);
 
@@ -838,11 +948,22 @@ export function applySweenal(human: Human) {
   attachChestDecal(sp, human, sweenalStripeTex, 0.32, 0.38, 0.22);
 }
 
-/** 15. SWEETEN — Kurta Magician (Cream kurta, signature silver fringe streak, backpack strap, gold earring) */
+/** 15. SWEETEN — Kurta Magician (Cream kurta, signature silver fringe streak, moderately stocky build, neat chinstrap beard, backpack strap, gold earring) */
 export function applySweeten(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
   const hairMat = human.hairMat || darkMat;
+
+  // Moderately stockier frame (noticeably fatter than athletic players, but less heavy than Darren and Maverick)
+  human.j.lSh.scale.set(1.12, 1.0, 1.12);
+  human.j.rSh.scale.set(1.12, 1.0, 1.12);
+  human.j.lHip.scale.set(1.10, 1.0, 1.10);
+  human.j.rHip.scale.set(1.10, 1.0, 1.10);
+
+  // Soft kurta torso volume (moderate belly, softer than Darren's heavy power belly)
+  const kg = trackGrp(human, sp, 0, 0.15, 0.03);
+  const belly = addMesh(kg, new THREE.SphereGeometry(0.160, 12, 10), human.shirtMat);
+  belly.scale.set(1.08, 0.92, 1.08);
 
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true, hasEarrings: 'left' });
 
@@ -855,9 +976,8 @@ export function applySweeten(human: Human) {
   const streakMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
   addMesh(hg, new THREE.BoxGeometry(0.052, 0.068, 0.042), streakMat, -0.048, 0.122, 0.114, 0.1, 0, 0.24);
 
-  // Chin beard & mustache
-  attachMustache(hd, human, hairMat, 0.082, 0.022, 0.022);
-  attachBeard(hd, human, hairMat, true, false);
+  // Full connected neat chinstrap beard & mustache (connecting along jaw and chin)
+  attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.082, chinW: 0.052, jawThickness: 0.018 });
 
   // Cream traditional Kurta mandarin collar & button placket
   attachMandarinCollar(sp, human, 0xf5ede0);

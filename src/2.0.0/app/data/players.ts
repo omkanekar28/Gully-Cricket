@@ -85,9 +85,9 @@ export const PLAYERS: Player[] = [
     "pants": 2565930,
     "skin": 7883304,
     "torsoScale": [
-      1.16,
+      1.26,
       1.0,
-      1.12
+      1.25
     ],
     "heightScale": 0.98,
     "hair": 1120295,
@@ -110,9 +110,9 @@ export const PLAYERS: Player[] = [
     "pants": 2565930,
     "skin": 9726047,
     "torsoScale": [
-      1.12,
+      1.24,
       1.0,
-      1.10
+      1.23
     ],
     "heightScale": 1.02,
     "hair": 1120295,
@@ -410,9 +410,9 @@ export const PLAYERS: Player[] = [
     "pants": 3621201,
     "skin": 16107696,
     "torsoScale": [
+      1.14,
       1.0,
-      1.0,
-      1.0
+      1.14
     ],
     "heightScale": 1.0,
     "hair": 3359061,
