@@ -898,7 +898,7 @@ export function applyPradeep(human: Human) {
   attachBelt(pel, human, metalSilverMat);
 }
 
-/** 10. PRASAD — Agile Wall (Balding crown, full connected short beard, yellow vertical stripes, thick golden wrist kara) */
+/** 10. PRASAD — Agile Wall (Completely bald head, full connected short beard, yellow vertical stripes, thick golden wrist kara) */
 export function applyPrasad(human: Human) {
   const hd = human.j.head;
   const sp = human.j.spine;
@@ -906,14 +906,7 @@ export function applyPrasad(human: Human) {
 
   attachFaceFeatures(hd, human, human.skinMat, { smiling: true });
 
-  // Receding / balding hair: high receding hairline & temples, short crop on crown, sides and back
-  // (strictly behind z <= 0.06 on sides, completely away from the eyes at y=0.096, z=0.116)
-  const hg = trackGrp(human, hd, 0, 0, 0);
-  // Short thin top crop shifted back to leave receding forehead bare
-  addMesh(hg, new THREE.SphereGeometry(0.123, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), hairMat, 0, 0.124, -0.02);
-  addMesh(hg, new THREE.BoxGeometry(0.16, 0.022, 0.12), hairMat, 0, 0.136, -0.02);
-  // Smooth horseshoe coverage down to neck level with neckline triangles
-  attachBackHair(hd, human, hairMat, { length: 'fade' });
+  // Completely bald head — bare smooth scalp with zero hair meshes
 
   // Full beard of small length cleanly wrapping jawline, chin, and mustache like IRL photo
   attachFullShortBeard(hd, human, hairMat, { mustacheW: 0.088, chinW: 0.058, jawThickness: 0.022 });
