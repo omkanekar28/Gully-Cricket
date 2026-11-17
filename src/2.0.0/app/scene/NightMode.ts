@@ -31,8 +31,10 @@ export class NightModeManager {
 
   private daySunColor = new THREE.Color(0xfffbeb);
   private daySunIntensity = 1.3;
+  private daySunPos = new THREE.Vector3(-18, 32, -8);
   private nightSunColor = new THREE.Color(0x93c5fd); // Moonlit directional cool blue
-  private nightSunIntensity = 0.28;
+  private nightSunIntensity = 0.42;
+  private nightSunPos = new THREE.Vector3(-28, 44, -20);
 
   private dayHemiSky = new THREE.Color(0xdbeafe);
   private dayHemiGround = new THREE.Color(0x78350f);
@@ -41,6 +43,9 @@ export class NightModeManager {
   private nightHemiSky = new THREE.Color(0x1e3a8a);
   private nightHemiGround = new THREE.Color(0x0f172a);
   private nightHemiIntensity = 0.35;
+
+  private starTimer = 0;
+  private porchLight: THREE.PointLight | null = null;
 
   constructor(scene: THREE.Scene, sunLight: THREE.DirectionalLight, hemiLight: THREE.HemisphereLight) {
     this.scene = scene;
@@ -210,6 +215,18 @@ export class NightModeManager {
       ctx.fillRect(0, 0, w, h);
     });
 
+    // Shared Volumetric Atmospheric Light Cone geometry & material
+    const coneGeo = new THREE.CylinderGeometry(0.25, 3.8, 7.5, 16, 1, true);
+    const coneMat = new THREE.MeshBasicMaterial({
+      map: beamTex,
+      color: 0xffedd5,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
     towerConfigs.forEach((cfg) => {
       const tg = new THREE.Group();
       tg.position.set(cfg.x, 0, cfg.z);
@@ -218,7 +235,7 @@ export class NightModeManager {
       const mastHeight = 6.8;
       const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, mastHeight, 8), poleMat);
       mast.position.set(0, mastHeight / 2, 0);
-      mast.castShadow = true;
+      mast.castShadow = false;
       tg.add(mast);
 
       // Concrete Base Pedestal
@@ -254,23 +271,13 @@ export class NightModeManager {
       }
 
       // Volumetric Atmospheric Light Cone
-      const coneGeo = new THREE.CylinderGeometry(0.25, 3.8, 7.5, 16, 1, true);
-      const coneMat = new THREE.MeshBasicMaterial({
-        map: beamTex,
-        color: 0xffedd5,
-        transparent: true,
-        opacity: 0.16,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
       const cone = new THREE.Mesh(coneGeo, coneMat);
       cone.position.set(signX * 1.5, mastHeight / 2, signZ * 1.5);
       cone.rotation.z = -signX * 0.35;
       cone.rotation.x = signZ * 0.35;
       tg.add(cone);
 
-      // Directional Halogen SpotLight
+      // Directional Halogen SpotLight (High Performance: illuminate without incurring 4x PCFSoft shadow maps)
       const spot = new THREE.SpotLight(0xfff7ed, 2.2);
       spot.position.set(cfg.x, mastHeight, cfg.z);
       spot.target.position.copy(cfg.target);
@@ -278,11 +285,7 @@ export class NightModeManager {
       spot.penumbra = 0.65;
       spot.decay = 1.35;
       spot.distance = 32;
-      spot.castShadow = true;
-      spot.shadow.mapSize.set(1024, 1024);
-      spot.shadow.camera.near = 1.0;
-      spot.shadow.camera.far = 35;
-      spot.shadow.bias = -0.001;
+      spot.castShadow = false;
 
       this.scene.add(spot.target);
       this.nightGroup.add(spot);
@@ -344,9 +347,10 @@ export class NightModeManager {
     }
 
     // Warm ambient point light under the building eaves
-    const porchLight = new THREE.PointLight(0xfde047, 0.9, 14.0, 1.5);
-    porchLight.position.set(COURT.width / 2 + 1.2, 5.0, -2.0);
-    this.nightGroup.add(porchLight);
+    this.porchLight = new THREE.PointLight(0xfde047, 0.9, 14.0, 1.5);
+    this.porchLight.position.set(COURT.width / 2 + 1.2, 5.0, -2.0);
+    this.nightGroup.add(this.porchLight);
+    this.lanternLights.push(this.porchLight);
   }
 
   private buildVehicleHeadlightBeams() {
@@ -369,8 +373,8 @@ export class NightModeManager {
       { x: -3.6, z: -17.2 },
     ];
 
+    const beamGeo = new THREE.ConeGeometry(1.6, 9.5, 12, 1, true);
     carBeams.forEach((c) => {
-      const beamGeo = new THREE.ConeGeometry(1.6, 9.5, 12, 1, true);
       const beam = new THREE.Mesh(beamGeo, beamMat);
       beam.position.set(c.x, 0.45, c.z - 4.5);
       beam.rotation.x = -Math.PI / 2 + 0.08;
@@ -391,18 +395,19 @@ export class NightModeManager {
         this.scene.fog.far = this.nightFogFar;
       }
 
-      // 2. Sun -> Moonlight
+      // 2. Sun -> Moonlight (align directional light to celestial moon to cast single unified shadow)
       this.sunLight.color.copy(this.nightSunColor);
       this.sunLight.intensity = this.nightSunIntensity;
+      this.sunLight.position.copy(this.nightSunPos);
 
       // 3. Hemisphere Ambient
       this.hemiLight.color.copy(this.nightHemiSky);
       this.hemiLight.groundColor.copy(this.nightHemiGround);
       this.hemiLight.intensity = this.nightHemiIntensity;
 
-      // 4. Floodlights Active
+      // 4. Floodlights & Street Lanterns Active
       this.floodlights.forEach((f) => (f.intensity = 2.2));
-      this.lanternLights.forEach((l) => (l.intensity = 0.75));
+      this.lanternLights.forEach((l) => (l.intensity = l === this.porchLight ? 0.9 : 0.75));
     } else {
       // 1. Sky & Fog
       this.scene.background = this.daySkyColor;
@@ -415,13 +420,14 @@ export class NightModeManager {
       // 2. Sunlight
       this.sunLight.color.copy(this.daySunColor);
       this.sunLight.intensity = this.daySunIntensity;
+      this.sunLight.position.copy(this.daySunPos);
 
       // 3. Hemisphere Ambient
       this.hemiLight.color.copy(this.dayHemiSky);
       this.hemiLight.groundColor.copy(this.dayHemiGround);
       this.hemiLight.intensity = this.dayHemiIntensity;
 
-      // 4. Floodlights Inactive
+      // 4. Floodlights & Street Lanterns Inactive
       this.floodlights.forEach((f) => (f.intensity = 0));
       this.lanternLights.forEach((l) => (l.intensity = 0));
     }
@@ -435,17 +441,21 @@ export class NightModeManager {
   update(dt: number) {
     if (!this.isNight) return;
 
-    // Twinkling stars effect
-    if (this.starPoints && this.starOpacities) {
-      const colors = this.starPoints.geometry.attributes.color;
-      const count = this.starOpacities.length;
-      const now = performance.now() * 0.002;
+    // Twinkling stars effect - throttled to ~15 Hz to eliminate GPU buffer upload stalls
+    this.starTimer += dt;
+    if (this.starTimer >= 0.066) {
+      this.starTimer = 0;
+      if (this.starPoints && this.starOpacities) {
+        const colors = this.starPoints.geometry.attributes.color;
+        const count = this.starOpacities.length;
+        const now = performance.now() * 0.002;
 
-      for (let i = 0; i < count; i += 7) {
-        const pulse = 0.65 + Math.sin(now + i) * 0.35;
-        colors.setXYZ(i, 0.85 * pulse, 0.92 * pulse, 1.0 * pulse);
+        for (let i = 0; i < count; i += 7) {
+          const pulse = 0.65 + Math.sin(now + i) * 0.35;
+          colors.setXYZ(i, 0.85 * pulse, 0.92 * pulse, 1.0 * pulse);
+        }
+        colors.needsUpdate = true;
       }
-      colors.needsUpdate = true;
     }
   }
 }
