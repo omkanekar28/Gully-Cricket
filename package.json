@@ -2,8 +2,8 @@
   "name": "gully-cricket-workspace",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix src/2.0.0 run dev",
-    "build": "npm --prefix src/2.0.0 run build && mkdir -p dist && cp src/2.0.0/dist/index.html dist/index.html",
-    "preview": "npm --prefix src/2.0.0 run preview"
+    "dev": "npm --prefix src/2.1.0 run dev",
+    "build": "npm --prefix src/2.1.0 run build && mkdir -p dist && cp src/2.1.0/dist/index.html dist/index.html",
+    "preview": "npm --prefix src/2.1.0 run preview"
   }
 }
